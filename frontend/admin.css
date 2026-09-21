@@ -1,0 +1,230 @@
+/* ============================================================
+   PAINEL ADMINISTRATIVO (CRM FLOYD BARBERSHOP)
+   ============================================================ */
+
+/* 1. Cards de Métricas e Faturamento (KPIs) */
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.kpi-card {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.kpi-rotulo {
+  display: block;
+  font-size: 0.8rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.kpi-valor {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.kpi-card.faturamento .kpi-valor { color: #e5242d; }
+.kpi-card.concluidos .kpi-valor { color: #2ecc71; }
+.kpi-card.cancelados .kpi-valor { color: #e74c3c; }
+
+/* 2. Filtros e Abas de Status */
+.admin-filtros-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.filtro-data-admin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filtro-data-admin label {
+  color: #ccc;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.btn-secundario {
+  background: #222;
+  border: 1px solid #444;
+  color: #ccc;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.btn-secundario:hover { background: #333; color: #fff; }
+
+.btn-atualizar {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-atualizar:hover { background: #e5242d; border-color: #e5242d; }
+
+.admin-abas-status {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 15px;
+}
+
+.aba-status {
+  background: #1c1c1c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #aaa;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.aba-status:hover { color: #fff; border-color: #e5242d; }
+
+.aba-status.ativa {
+  background: #e5242d;
+  color: #fff;
+  border-color: #e5242d;
+}
+
+/* 3. Cards de Agendamento do Admin */
+.admin-grid-agendamentos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-card {
+  background: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 5px solid #888;
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.15s;
+}
+
+.admin-card:hover { transform: translateY(-2px); }
+
+.admin-card.status-pendente { border-left-color: #f1c40f; }
+.admin-card.status-confirmado { border-left-color: #3498db; }
+.admin-card.status-concluido { border-left-color: #2ecc71; opacity: 0.85; }
+.admin-card.status-cancelado { border-left-color: #e74c3c; opacity: 0.6; }
+
+.admin-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-horario-badge {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  background: #252525;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+
+.badge-status {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge-status.pendente { background: rgba(241, 196, 15, 0.15); color: #f1c40f; }
+.badge-status.confirmado { background: rgba(52, 152, 219, 0.15); color: #3498db; }
+.badge-status.concluido { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+.badge-status.cancelado { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+
+/* Detalhes do Cliente e Histórico (CRM) */
+.admin-cliente-info h3 {
+  font-size: 1.1rem;
+  margin: 0 0 4px 0;
+  color: #fff;
+}
+
+.admin-crm-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.admin-crm-tag.fiel { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+.admin-crm-tag.atencao { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+.admin-crm-tag.novo { background: rgba(255, 255, 255, 0.08); color: #aaa; }
+
+.admin-servicos-lista {
+  background: #202020;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #ddd;
+}
+
+.admin-card-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 12px;
+}
+
+.admin-acoes-botoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-acao {
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-acao:hover { opacity: 0.85; }
+.btn-acao.confirmar { background: #3498db; color: #fff; }
+.btn-acao.concluir { background: #2ecc71; color: #fff; }
+.btn-acao.cancelar { background: #e74c3c; color: #fff; }
+.btn-acao.whatsapp { background: #25d366; color: #fff; text-decoration: none; display: inline-flex; align-items: center; }

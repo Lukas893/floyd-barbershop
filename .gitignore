@@ -1,0 +1,8 @@
+node_modules/
+backend/node_modules/
+.env
+backend/.env
+auth_whatsapp/
+backend/auth_whatsapp/
+tempCodeRunnerFile.js
+backend/tempCodeRunnerFile.js

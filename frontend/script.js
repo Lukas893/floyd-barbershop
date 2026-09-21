@@ -1,0 +1,337 @@
+// Endereço da sua API Backend
+const API_URL = window.location.origin;
+const WHATSAPP_BARBEARIA = "5562993698573";
+
+// Variáveis para guardar as seleções do cliente
+let servicosSelecionados = []; // Array para guardar os IDs dos múltiplos serviços
+let horarioSelecionado = null;  // Horário único escolhido (ex: "14:30")
+let todosOsServicos = [];
+
+// Horários de funcionamento da Floyd Barbershop
+const HORARIOS_BARBEARIA = [
+  "08:00", "08:30", "09:00", "09:30", 
+  "10:00", "10:30", "11:00", "11:30", 
+  "12:00", "12:30", "13:00", "13:30", 
+  "14:00", "14:30", "15:00", "15:30",
+  "16:00", "16:30", "17:00", "17:30",
+  "18:00", "18:30", "19:00", "19:30"
+];
+
+// Elementos da tela
+const listaServicosContainer = document.getElementById("lista-servicos");
+const dataInput = document.getElementById("data-agendamento");
+const gridHorariosContainer = document.getElementById("grid-horarios");
+const formAgendamento = document.getElementById("form-agendamento");
+const mensagemStatus = document.getElementById("mensagem-status");
+const telefoneInput = document.getElementById("telefone");
+aplicarMascaraTelefone(telefoneInput);
+
+// -------------------------------------------------------------
+// BLOQUEAR DATAS PASSADAS NO CALENDÁRIO (COLE AQUI!)
+// -------------------------------------------------------------
+
+const hoje = new Date();
+const ano = hoje.getFullYear();
+const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+const dia = String(hoje.getDate()).padStart(2, "0");
+const dataHoje = `${ano}-${mes}-${dia}`;
+
+dataInput.min = dataHoje;
+
+// -------------------------------------------------------------
+// 1. CARREGAR OS SERVIÇOS DA API AO ABRIR O SITE
+// -------------------------------------------------------------
+async function carregarServicos() {
+  try {
+    const resposta = await fetch(`${API_URL}/servicos`);
+    const servicos = await resposta.json();
+  
+    todosOsServicos = servicos;
+
+    listaServicosContainer.innerHTML = ""; // Limpa o "Carregando..."
+
+    servicos.forEach(servico => {
+      const card = document.createElement("div");
+      card.classList.add("card-servico");
+      card.dataset.id = servico._id;
+      card.innerHTML = `
+        <div>
+          <h3>${servico.nome}</h3>
+          <p>${servico.descricao || "Atendimento especializado com acabamento fino."}</p>
+        </div>
+        <div class="preco">R$ ${servico.preco.toFixed(2)}</div>
+      `;
+
+      // Evento de clique: adiciona ou remove o serviço do array
+      card.addEventListener("click", () => {
+        const id = servico._id;
+        alternarServicoPessoaAtiva(id);
+        atualizarSelecaoVisualServicos();       
+      });
+
+      listaServicosContainer.appendChild(card);
+    });
+  } catch (erro) {
+    listaServicosContainer.innerHTML = `<p class="aviso">Erro ao carregar serviços. Verifique se o backend está rodando.</p>`;
+  }
+}
+
+// -------------------------------------------------------------
+// 2. BUSCAR HORÁRIOS OCUPADOS QUANDO O CLIENTE ESCOLHE A DATA
+// -------------------------------------------------------------
+dataInput.addEventListener("change", async () => {
+  const dataEscolhida = dataInput.value;
+  if (!dataEscolhida) return;
+
+  atualizarAvisoDomingo(dataInput);
+
+  gridHorariosContainer.innerHTML = "<p class='loading'>Verificando agendamento...</p>";
+  horarioSelecionado = null;
+
+  try {
+    const resposta = await fetch(`${API_URL}/agendamentos/ocupado/${dataEscolhida}`);
+    const dados = await resposta.json();
+    const ocupados = dados.horariosOcupados || [];
+
+    gridHorariosContainer.innerHTML = "";
+
+    HORARIOS_BARBEARIA.forEach(hora => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.classList.add("btn-horario");
+      botao.innerText = hora;
+
+      // Se o horário já estiver ocupado no MongoDB, desabilita o botão
+      if (ocupados.includes(hora)) {
+        botao.disabled = true;
+        botao.title = "Horário já reservado";
+      } else {
+        botao.addEventListener("click", () => {
+          document.querySelectorAll(".btn-horario").forEach(b => b.classList.remove("selecionado"));
+          botao.classList.add("selecionado");
+          horarioSelecionado = hora;
+        });
+      }
+
+      gridHorariosContainer.appendChild(botao);
+    });
+  } catch (erro) {
+    gridHorariosContainer.innerHTML = "<p class='aviso'>Erro ao verificar horários.</p>";
+  }
+});
+
+// -------------------------------------------------------------
+// 3. FLUXO DE AGENDAMENTO COM MODAL DE CONFIRMAÇÃO
+// -------------------------------------------------------------
+
+// Elementos do Modal de Confirmação
+const modalConfirmacao = document.getElementById("modalConfirmacao");
+const btnEditar = document.getElementById("btnEditarAgendamento");
+const btnConfirmarFinal = document.getElementById("btnConfirmarFinal");
+
+// Guarda os dados validados temporariamente
+let payloadPendente = null;
+
+// Quando o cliente clica em confirmar agendamento no formulário
+formAgendamento.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+
+  // Pega a lista de pessoas do pessoas.js
+  const pessoas = obterDadosPessoas();
+
+  // Validação: cada pessoa precisa ter escolhido ao menos 1 serviço
+  for(let i = 0; i < pessoas.length; i++) {
+    const p = pessoas[i];
+    if (!p.servicos || p.servicos.length === 0) {
+      mostrarMensagem(`Por favor, selecione ao menos um serviço para: ${p.nome}.`, "erro");
+      trocarPessoaAtiva(i);
+      return;
+    }
+
+    // valida o nome a partir da 2 pessoa
+    if (i > 0) {
+      const checkNomePessoa = validarNome(p.nome);
+      if (!checkNomePessoa.valido) {
+        mostrarMensagem(`O nome de ${p.nome} está incorreto: ${checkNomePessoa.motivo}`, "erro");
+        trocarPessoaAtiva(i);
+        document.getElementById("nome-pessoa-atual").focus();
+        return;
+      }
+    }
+  }
+
+  // Validação de horário de início
+  if (!horarioSelecionado) {
+    mostrarMensagem("Por favor, escolha um horário disponivel", "erro");
+    return;
+  }
+
+  // Pega os dados preenchidos nos campos
+  const nome = document.getElementById("nome").value.trim();
+  const telefone = document.getElementById("telefone").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const observacoes = document.getElementById("observacoes").value.trim();
+
+  // Testa o Nome (proíbe números, símbolos e exige nome + sobrenome)
+  const checagemNome = validarNome(nome);
+  if (!checagemNome.valido) {
+    mostrarMensagem(checagemNome.motivo, "erro");
+    document.getElementById("nome").focus();
+    return;
+  }
+
+  if (pessoas[0]) {
+    pessoas[0].nome = nome;
+  }
+
+  // Testa o Telefone (exige DDD válido e 10 ou 11 dígitos)
+  const checagemTelefone = validarTelefone(telefone);
+  if (!checagemTelefone.valido){
+    mostrarMensagem(checagemTelefone.motivo, "erro");
+    document.getElementById("telefone").focus();
+    return;
+  }
+
+  // Testa o E-mail (exige @ e domínio válido)
+  const checagemEmail = validarEmail(email);
+  if (!checagemEmail.valido) {
+    mostrarMensagem(checagemEmail.motivo, "erro");
+    document.getElementById("email").focus();
+    return;
+  }
+
+  // Calcula o resumo e os valores de cada pessoa
+  let valorTotalGeral = 0;
+  let todosIdsServicos = [];
+  let htmlResumoPessoa = "";
+
+  pessoas.forEach((p, idx) => {
+    const servicosDestaPessoa = todosOsServicos.filter(s => p.servicos.includes(s._id));
+    const nomes = servicosDestaPessoa.map(s => s.nome).join(" + ");
+    const subtotal = servicosDestaPessoa.reduce((soma, s) => soma + (s.preco || 0), 0);
+
+    valorTotalGeral += subtotal;
+    todosIdsServicos.push(...p.servicos);
+
+    htmlResumoPessoa += `
+    <div style="margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #333;">
+      <strong style="color: #e5242d;">${p.nome}:</strong> ${nomes}
+      <span style="color: #fff; float: right;">R$ ${subtotal.toFixed(2)}</span>
+    </div>  
+    `;
+  })
+
+  // Monta o payload que será enviado ao backend
+  payloadPendente = {
+    clienteNome: nome,
+    clienteTelefone: telefone,
+    clienteEmail: email,
+    servicos: todosIdsServicos,
+    data: formatarDataBr(dataInput.value),
+    horario: horarioSelecionado,
+    observacoes: observacoes,
+    detalhePessoas: pessoas
+  };
+
+  // Preencha todos os dados no resumo do Modal
+  document.getElementById("resumoNome").textContent = nome;
+  document.getElementById("resumoTelefone").textContent = telefone;
+  document.getElementById("resumoEmail").textContent = email || "Não informado";
+  document.getElementById("resumoData").textContent = formatarDataBr(dataInput.value);
+  document.getElementById("resumoHorario").textContent = horarioSelecionado;
+
+  // Exibe a lista detalhada de cada pessoa dentro do modal
+  document.getElementById("resumoServicos").innerHTML = htmlResumoPessoa;
+
+  const calculo = calcularPrecoFinal(valorTotalGeral, dataInput.value);
+
+  if (calculo.ehDomingo) {
+    document.getElementById("resumoValor").innerHTML = `
+      R$ ${calculo.valorTotal.toFixed(2)} 
+      <small style="font-size: 0.75rem; color: #f1c40f; display: block;">(Inclui +20% taxa de domingo)</small>
+    `;
+  } else {
+    document.getElementById("resumoValor").textContent = `R$ ${calculo.valorTotal.toFixed(2)}`;
+  }
+  // ================================================================
+
+
+  // Abre o modal de confirmação
+  modalConfirmacao.style.display = "flex";
+});
+
+// Se o cliente clicar em "Editar / Corrigir"
+btnEditar.addEventListener("click", () => {
+  modalConfirmacao.style.display = "none";
+});
+
+// Se o cliente clicar em "Sim, Tudo Certo!" dentro do Modal
+btnConfirmarFinal.addEventListener("click", async () => {
+  modalConfirmacao.style.display = "none";
+  btnConfirmarFinal.disabled = true;
+
+  try {
+    const resposta = await fetch(`${API_URL}/agendamentos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payloadPendente)
+    });
+
+    const resultado = await resposta.json();
+
+    if (resposta.status === 201) {
+      // Salvar no celular do cliente
+      salvarDadosCliente({
+        nome: payloadPendente.clienteNome,
+        telefone: payloadPendente.clienteTelefone,
+        email: payloadPendente.clienteEmail
+      })
+
+      // Exibe mensagem de sucesso limpa na tela
+      mensagemStatus.innerHTML = `
+      <p style="margin-bottom: 8px; font-size: 1.1rem;">
+        ✅ <strong>Agendamento de ${payloadPendente.detalhePessoas.length} pessoa(s) confirmado com sucesso para ${payloadPendente.clienteNome} às ${payloadPendente.horario}!</strong>
+      </p>
+      <p style="font-size: 0.95rem; color: #ccc;">
+        Enviamos os comprovantes de confirmação para o seu WhatsApp e E-mail.
+      </p>
+      `;
+      mensagemStatus.className = "mensagem sucesso";
+      mensagemStatus.classList.remove("hidden");
+
+      // Limpa os campos para o proximo agendamento
+      formAgendamento.reset();
+      dataInput.dispatchEvent(new Event("change"));
+    } else {
+      mostrarMensagem(resultado.mensagem || "Erro ao agendar horário", "erro");
+    }  
+  } catch (erro) {
+    mostrarMensagem("Erro de conexão com o servidor backend.", "erro");
+  } finally {
+    btnConfirmarFinal.disabled = false;
+  }
+});
+
+function mostrarMensagem(texto, tipo) {
+  const statusEl = document.getElementById("mensagem-status");
+
+  if (!statusEl) {
+    alert(texto);
+    return;
+  }
+
+  // Defina o icone e o texto
+
+  const icone = tipo === "erro" ? "❌" : "✅";
+  statusEl.innerHTML = `<p>${icone} <strong>${texto}</strong></p>`;
+
+  // Aplica as class CSS de estilo (vermelhor para erro, verde para sucesso)
+  statusEl.className = `mensagem ${tipo}`;
+  statusEl.classList.remove("hidden");
+
+  // Rola a tela suavemente para o cliente ver o aviso na hora:
+  statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+carregarServicos();
+carregarDadosCliente();

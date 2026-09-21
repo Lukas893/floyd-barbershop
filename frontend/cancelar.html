@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancelar Agendamento - Floyd Barbershop</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .cancelar-container {
+            max-width: 520px;
+            margin: 60px auto;
+            background: #141414;
+            border: 1px solid rgba(229, 26, 45, 0.3);
+            border-top: 4px solid #e5242d;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            text-align: center;
+        }
+        .cancelar-detalhes {
+            background: #1c1c1c;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 18px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .cancelar-detalhes p {
+            margin: 8px 0;
+            color: #ccc;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+            padding-bottom: 6px;
+        }
+        .cancelar-detalhes p:last-child {
+            border-bottom: none;
+        }
+        .btn-perigo {
+            background: #e5242d;
+            color: #fff;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        .btn-perigo:hover {
+            background: #b3131b;           
+        }
+        .link-voltar {
+            display: inline-block;
+            margin-top: 15px;
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .link-voltar:hover {
+            color: #fff;
+        }
+        .loading-box {
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(255, 255, 255, 0.08);
+            border-top-color: #e5242d;
+            border-radius: 50%;
+            animation: girar 0.85s linear infinite;
+            box-shadow: 0 0 16px rgba(229, 36, 45, 0.45);
+        }
+        .loading-box p {
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+        .loading-box span {
+            color: #777777;
+            font-size: 0.8rem;
+        }
+        @keyframes girar {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="cancelar-container">
+        <h2 style="color: #fff; margin-top: 0;">✂️ Cancelar Agendamento</h2>
+
+        <!-- Mensagem de carregamento -->
+         <div id="loading" class="loading-box">
+            <div class="spinner"></div>
+            <p>Localizando seu agendamento...</p>
+            <span>Aguarde um instante</span>
+         </div>
+
+        <!-- Bloco com os dados para o cliente confirmar o cancelamento -->
+         <div id="blocoConfirmacao" style="display: none;">
+            <p style="color: #aaa; font-size: 0.95rem;">
+                Tem certeza que deseja cancelar este horário? Esta ação liberará a vaga para outro cliente.
+            </p>
+
+            <div class="cancelar-detalhes">
+                <p><strong>Cliente:</strong> <span id="detalheNome" style="color: #fff;"></span></p>
+                <p><strong>Data:</strong> <span id="detalheData" style="color: #fff;"></span></p>
+                <p><strong>Horário:</strong> <span id="detalheHorario" style="color: #fff;"></span></p>
+                <p><strong>Status Atual:</strong> <span id="detalheStatus" style="color: #e5242d; font-weight: bold;"></span></p>
+            </div>
+
+            <button type="button" id="btnConfirmarCancelamento" class="btn-perigo">
+                Sim, Cancelar Meu Horário
+            </button>
+
+            <br>
+            <a href="index.html" class="link-voltar">← Não cancelar, manter meu agendamento</a>
+            </div>
+
+            <!-- Mensagem após cancelar com sucesso-->
+             <div id="mensagemSucesso" style="display: none; padding: 20px 0;">
+                <p style="color: #2ecc71; font-size: 0.9rem; margin-bottom: 20px;">
+                    O seu horário foi liberado na agenda da barbearia.
+                </p>
+                <a href="index.html" class="btn-perigo" style="display: blocl; text-decoration: none; max-width: 250px; margin: auto;">
+                    Fazer Novo Agendamento
+                </a>
+             </div>
+         </div>
+
+         <!-- Script que busca e cancela o backend-->
+         <script>
+            const API_URL = window.location.origin;
+
+            // Pega o id da URL
+            const parametros = new URLSearchParams(window.location.search);
+            const idAgendamento = parametros.get("id");
+            const loading = document.getElementById("loading");
+            const blocoConfirmacao = document.getElementById("blocoConfirmacao");
+            const mensagemSucesso = document.getElementById("mensagemSucesso");
+            const btnCancelar = document.getElementById("btnConfirmarCancelamento");
+
+            async function buscarDadosAgendamento() {
+                if (!idAgendamento) {
+                    loading.innerHTML = "<p style='color: #e5242d;'>Nenhum agendamento informado no link.</p>";
+                    return;
+                }
+
+                try {
+                    const reposta = await fetch(`${API_URL}/agendamentos/${idAgendamento}`);
+
+                    if (!reposta.ok) {
+                        loading.innerHTML = "<p style='color #e5242d;'>Agendamento não encontrado.</p>"
+                        return;
+                    }
+
+                    const ag = await reposta.json();
+
+                    if (ag.status === "cancelado") {
+                        loading.innerHTML = `
+                        <p style='color: #e5242d: font-weight: bold;>⚠️ Este agendamento já foi cancelado anteriormente.</p>'
+                        <a href="index.html" class="link-voltar">>← Voltar para o site</a>
+                        `;
+                        return;
+                    }
+
+                    document.getElementById("detalheNome").textContent = ag.clienteNome;
+                    document.getElementById("detalheData").textContent = ag.data;
+                    document.getElementById("detalheHorario").textContent = ag.horario;
+                    document.getElementById("detalheStatus").textContent = ag.status.toUpperCase();
+
+                    loading.style.display = "none";
+                    blocoConfirmacao.style.display = "block";
+
+                } catch (erro) {
+                    loading.innerHTML = "<p style='color #e5242d;'> Erro ao conectar com o servidor.</p>";
+                }
+            }
+
+            btnCancelar.addEventListener("click", async () => {
+                btnCancelar.disabled = true;
+                btnCancelar.textContent = "Cancelando...";
+
+                try {
+                    const resposta = await fetch(`${API_URL}/agendamentos/${idAgendamento}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ status: "cancelado" })
+                    });
+
+                    if (resposta.ok) {
+                        blocoConfirmacao.style.display = "none";
+                        mensagemSucesso.style.display = "block";
+                    } else {
+                        alert("Não foi possível cancelar agendamento.");
+                        btnCancelar.disabled = false;
+                        btnCancelar.textContent = "Sim, Cancelar Meu Horário";
+                    }
+                } catch (err) {
+                    alert("Erro de conexão ao cancelar.");
+                    btnCancelar.disabled = false;
+                    btnCancelar.textContent = "Sim, Cancelar Meu Horário";
+                }
+            });
+
+            buscarDadosAgendamento();
+        </script>
+</body>
+</html>
+    

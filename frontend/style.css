@@ -1,0 +1,593 @@
+/* ==========================================================================
+   FLOYD BARBERSHOP - ESTILO OFICIAL (DARK & CRIMSON)
+   ========================================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #0c0c0c;
+  color: #f5f5f5;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding-bottom: 50px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* --- CABEÇALHO --- */
+.header {
+  background: linear-gradient(180deg, #180507 0%, #0c0c0c 100%);
+  text-align: center;
+  padding: 40px 20px 25px;
+  border-bottom: 1px solid rgba(229, 36, 45, 0.25);
+  margin-bottom: 30px;
+}
+
+.logo-img {
+  max-width: 620px;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 10px;
+  display: block;
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(circle, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%);
+
+}
+
+.barbershop-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 10px auto 25px;
+    max-width: 400px;
+}
+
+.barbershop-divider .linha{
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e5242d, transparent);
+}
+
+.barbershop-divider .subtitulo {
+    font-family: 'Cinzel', serif;
+    color: #e5242d;
+    font-size: 1.1rem;
+    letter-spacing: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(229, 36, 45, 0.5);
+}
+
+.selos-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.selo-item {
+    display: flex; 
+    align-items: center;
+    gap: 8px;
+    color: #a0a0a0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.selo-item .icone {
+    color: #e5242d;
+    font-size: 0.9rem;
+}
+
+.logo span {
+  color: #e5242d;
+  font-weight: 300;
+}
+
+.tagline {
+  color: #a0a0a0;
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+
+/* --- SEÇÕES DO AGENDAMENTO --- */
+.section {
+  background: #141414;
+  border: 1px solid rgba(229, 36, 45, 0.25);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.section h2 {
+  font-size: 1.3rem;
+  color: #e5242d;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+}
+
+/* --- GRID DE SERVIÇOS --- */
+.grid-servicos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+}
+
+.card-servico {
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-servico:hover {
+  border-color: #e5242d;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(229, 36, 45, 0.2);
+}
+
+/* Estilo do serviço quando o cliente clica nele */
+.card-servico.selecionado {
+  border-color: #e5242d;
+  background: rgba(229, 36, 45, 0.12);
+  box-shadow: 0 0 15px rgba(229, 36, 45, 0.4);
+}
+
+.card-servico h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.card-servico p {
+  font-size: 0.85rem;
+  color: #999;
+  margin-bottom: 12px;
+}
+
+.card-servico .preco {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #e5242d;
+}
+
+/* --- SELEÇÃO DE DATA --- */
+.data-container {
+  margin-bottom: 20px;
+}
+
+.data-container label,
+.horarios-container label,
+.campo label {
+  display: block;
+  font-size: 0.9rem;
+  color: #ccc;
+  margin-bottom: 8px;
+}
+
+input[type="date"],
+input[type="text"],
+input[type="tel"],
+input[type="email"] {
+  width: 100%;
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 12px 15px;
+  color: #fff;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+/* Aviso de erro embaixo do campo */
+.msg-erro-campo {
+  display: block;
+  color: #e5242d;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-top: 5px;
+  min-height: 18px;
+}
+
+input.campo-invalido {
+  border-color: #e5242d !important;
+  box-shadow: 0 0 8px rgba(229, 36, 45, 0.4) !important;
+}
+
+input:focus {
+  border-color: #e5242d;
+  box-shadow: 0 0 8px rgba(229, 36, 45, 0.3);
+}
+
+/* --- BOTÕES DE HORÁRIO --- */
+.grid-horarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn-horario {
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  padding: 10px 5px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-horario:hover:not(:disabled) {
+  background: #e5242d;
+  border-color: #e5242d;
+  color: #fff;
+}
+
+.btn-horario.selecionado {
+  background: #e5242d;
+  border-color: #e5242d;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(229, 36, 45, 0.5);
+}
+
+/* Horário Ocupado (Bloqueado) */
+.btn-horario:disabled {
+  background: #141414;
+  border-color: #222;
+  color: #444;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+/* --- FORMULÁRIO E BOTÃO DE CONFIRMAR --- */
+.campo {
+  margin-bottom: 15px;
+}
+
+.btn-confirmar {
+  width: 100%;
+  background: linear-gradient(135deg, #e5242d 0%, #b3131b 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 15px rgba(229, 36, 45, 0.4);
+}
+
+.btn-confirmar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(229, 36, 45, 0.6);
+}
+
+.btn-confirmar:disabled {
+  background: #333;
+  color: #666;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* --- MENSAGENS DE STATUS --- */
+.mensagem {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.mensagem.sucesso {
+  background: rgba(46, 204, 113, 0.15);
+  border: 1px solid #2ecc71;
+  color: #2ecc71;
+}
+
+.mensagem.erro {
+  background: rgba(231, 76, 60, 0.15);
+  border: 1px solid #e74c3c;
+  color: #e74c3c;
+}
+
+.hidden {
+  display: none;
+}
+
+.aviso, .loading {
+  color: #777;
+  font-size: 0.9rem;
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 15px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vw;
+  background-color: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeInModal 0.25s ease-out;
+}
+
+.modal-box {
+  background: #141414;
+  border: 1px solid rgba(229, 36, 45, 0.35);
+  border-top: 4px solid #e5242d;
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 480px;
+  width: 90%;
+  color: #fff;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+}
+
+.modal-box h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.25rem;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-subtitulo {
+  font-size: 0.85rem;
+  color: #a0a0a0;
+  margin-bottom: 20px;
+}
+
+.modal-resumo  {
+  background: #1c1c1c;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 22px;
+}
+.modal-resumo p {
+  margin: 8px 0;
+  font-size: 0.95rem;
+  color: #ddd;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  padding-bottom: 6px;
+}
+
+.modal-resumo p:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.modal-resumo strong {
+  color: #a0a0a0
+}
+
+.destaque-preco {
+  color: #e5242d;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.modal-botoes {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-voltar {
+  flex: 1;
+  background: #222;
+  color: #ccc;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 13px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-voltar:hover {
+  background: #2e2e2e;
+  color: #fff;
+  border-color: #fff;
+}
+
+.btn-finalizar {
+  flex: 1;
+  background: linear-gradient(135deg, #e5242d 0%, #b3131b 100%);
+  color: #fff;
+  border: none;
+  padding: 13px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-sizing: 0 4px 15px rgba(229, 36, 45, 0.35);
+}
+
+.btn-finalizar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(229, 36, 45, 0.55);
+}
+
+.btn-finalizar:active {
+  transform: scale(0.98);
+}
+
+@keyframes fadeInModal {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/*--- CONTADOR DE QUANTAS PESSOAS ---*/
+.contador-pessoas-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 15px 0 10px;
+}
+
+.btn-step {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #1f1f1f;
+  border: 1px solid rgba(229, 36, 45, 0.4);
+  color: #fff;
+  font-size: 1.4rem;font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-step:hover:not(:disabled) {
+  background: #e5242d;
+  border-color: #e5242d;
+  transform: scale(1.08);
+  box-shadow: 0 0 12px rgba(229, 36, 45, 0.5);
+}
+
+.btn-step:disabled {
+  background: #141414;
+  border-color: #2a2a2a;
+  color: #444;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.display-pessoas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 90px;
+}
+
+#qtdPessoasTexto {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e5242d;
+  line-height: 1;
+}
+
+#rotuloPessoas {
+  font-size: 0.85rem;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.aviso-contador {
+  text-align: center;
+  font-size: 0.82rem;
+  color: #777;
+  margin-top: 6px;
+}
+  /* --- ABAS DE MÚLTIPLAS PESSOAS --- */
+  
+.abas-pessoas {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.btn-aba-pessoa {
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #bbb;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-aba-pessoa:hover {
+  border-color: #e5242d;
+  color: #fff;
+}
+
+.btn-aba-pessoa.ativa {
+  background: #e5242d;
+  border-color: #e5242d;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(229, 36, 45, 0.4);
+}
+
+.campo-nome-pessoa {
+  margin-bottom: 20px;
+  background: #181818;
+  padding: 14px;
+  border-radius: 8px;
+  border-left: 3px solid #e5242d;
+}
+
+.campo-nome-pessoa label {
+  display: block;
+  font-size: 0.85rem;
+  color: #aaa;
+  margin-bottom: 6px;
+}

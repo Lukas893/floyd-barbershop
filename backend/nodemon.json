@@ -1,0 +1,9 @@
+{
+  "watch": ["src", "server.js"],
+  "ignore": [
+    "auth_whatsapp/**",
+    "auth_whatsapp/*",
+    "auth_whatsapp",
+    "tempCodeRunnerFile.js"
+  ]
+}

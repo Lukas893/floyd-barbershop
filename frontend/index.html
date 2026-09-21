@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floyd Barbershop - Agendamento Online</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Fonte moderna do Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Cinzel:wght@600;800&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Cabeçalho -->
+  <header class="header">
+    <div class="container">
+        <img src="img/1002130483.jpg" alt="Floyd Barbershop" class="logo-img">
+      </div>
+
+      <!-- Selos oficiais da arte -->
+      <div class="selos-container">
+        <div class="selo-item">
+          <span class="icone">📅</span>
+          <span>ATENDIMENTO COM HORÁRIO AGENDADO</span>
+        </div>
+        <div class="selo-item">
+          <span class="icone">⭐</span>
+          <span>QUALIDADE, TÉCNICA E EXCLUSIVIDADE</span>
+        </div>
+        <div class="selo-item">
+          <span class="icone">👑</span>
+          <span>EXPERIÊNCIA FLOYD</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Pergunta de Quantas Pessoas -->
+    <section class="section">
+      <h2>Quantas pessoas vão cortar?</h2>
+      <div class="contador-pessoas-container">
+        <button type="button" id="btnDiminuirPessoas" class="btn-step" disabled>-</button>
+        <div class="display-pessoas">
+          <span id="qtdPessoasTexto">1</span>
+          <span id="rotuloPessoas">Pessoa</span>
+        </div> 
+        <button type="button" id="btnAumentarPessoas" class="btn-step">+</button>
+      </div>
+      <p class="aviso-contador">Atendimento em sequência com o  Floyd.</p>
+    </section>
+    
+    <!-- ETAPA 1: Seleção de Serviços -->
+    <section class="section">
+      <h2>1. Escolha o Serviço</h2>
+
+      <!-- Container dinâmico das pessoas -->
+      <div id="container-abas-pessoas" class="abas-pessoas" style="display: none;">
+        <!-- As abas das pessoas serão inseridas aqui via JavaScript-->
+      </div>
+
+      <!-- Campo para o nome da pessoas selecionadas -->
+       <div id="container-nome-pessoa" class="campo-nome-pessoa" style="display: none;">
+          <label for="nome-pessoa-atual">Quem vai fazer estes serviços?</label>
+          <input type="text" id="nome-pessoa-atual" placeholder="Informe o nome completo">
+          <small id="erro-nome-pessoa" class="msg-erro-campo"></small>
+       </div>
+
+      <div id="lista-servicos" class="grid-servicos">
+        <p class="loading">Carregando serviços da barbearia...</p>
+      </div>
+    </section>
+
+    <!-- ETAPA 2: Data e Horários -->
+    <section class="section">
+      <h2>2. Escolha a Data e o Horário</h2>
+      <div class="data-container">
+        <label for="data-agendamento">Selecione a Data:</label>
+        <input type="date" id="data-agendamento" required>
+      </div>
+
+      <div class="horarios-container">
+        <label>Horários Disponíveis:</label>
+        <div id="grid-horarios" class="grid-horarios">
+          <p class="aviso">Selecione uma data acima para ver os horários livres.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETAPA 3: Dados do Cliente -->
+    <section class="section">
+      <h2>3. Seus Dados</h2>
+      <form id="form-agendamento">
+        <div class="campo">
+          <label for="nome">Seu Nome Completo:</label>
+          <input type="text" id="nome" placeholder="Ex: Lukas Fonseca Figueiredo Macedo" required>
+          <small id="erro-nome" class="msg-erro-campo"></small>
+        </div>
+
+        <div class="campo">
+          <label for="telefone">Seu WhatsApp / Telefone:</label>
+          <input type="tel" id="telefone" placeholder="Ex: (62) 99999-9999" required>
+          <small id="erro-telefone" class="msg-erro-campo"></small>
+        </div>
+
+        <div class="campo">
+          <label for="email">Seu E-mail (para receber a confirmação):</label>
+          <input type="text" id="email" placeholder="Ex: nome@gmail.com" required>
+          <small id="erro-email" class="msg-erro-campo"></small>
+        </div>
+
+        <div class="campo">
+          <label for="observacoes">Observações (opcional):</label>
+          <input type="text" id="observacoes" placeholder="Ex: Corte na tesoura, degradê navalhado...">
+        </div>
+
+        <button type="submit" id="btn-agendar" class="btn-confirmar">Confirmar Agendamento</button>
+      </form>
+
+      <!-- Modal de confirmação de agendamento -->
+      <div id="modalConfirmacao" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+          <h3>📋 Confirmar Dados do Agendamento</h3>
+          <p class="modal-subtitulo">Por favor, confira se todas as informações estão corretas:</p>
+
+          <div class="modal-resumo">
+            <p><strong>Nome:</strong> <span id="resumoNome"></span></p>
+            <p><strong>WhatsApp:</strong> <span id="resumoTelefone"></span></p>
+            <p><strong>E-mail:</strong> <span id="resumoEmail"></span></p>
+            <p><strong>Data:</strong> <span id="resumoData"></span></p>
+            <p><strong>Horário:</strong> <span id="resumoHorario"></span></p>
+            <p><strong>Serviços:</strong> <span id="resumoServicos"></span></p>
+            <p><strong>Valor Total:</strong> <span id="resumoValor" class="destaque-preco"></span></p>
+          </div>
+
+          <div class="modal-botoes">
+            <button type="button" id="btnEditarAgendamento" class="btn-voltar">Editar / Corrigir</button>
+            <button type="button" id="btnConfirmarFinal" class="btn-finalizar">Sim, Tudo Certo!</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Mensagem de Confirmação ou Erro -->
+      <div id="mensagem-status" class="mensagem hidden"></div>
+    </section>
+
+  </main>
+
+  <!-- LINK DISCRETO NO RODAPÉ DO SITE -->
+  <p style="text-align: center; margin-top: 30px; margin-bottom: 20px;">
+    <a href="admin.html" style="color: #555; text-decoration: none; font-size: 0.8rem;">🔒 Painel Administrativo</a>
+  </p>
+
+  <!-- Script que faz a mágica do fetch com o Backend -->
+  <script src="validacoes.js"></script>
+  <script src="storage.js"></script>
+  <script src="pessoas.js"></script>
+  <script src="taxas.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

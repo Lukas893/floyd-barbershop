@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floyd Barbershop - Painel Administrativo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- MODAL DE BLOQUEIO / SENHA DO ADMIN -->
+  <div id="modalLoginAdmin" class="modal-overlay" style="display: flex;">
+    <div class="modal-box" style="max-width: 380px; text-align: center;">
+      <h3 style="justify-content: center;">🔒 Acesso Restrito</h3>
+      <p class="modal-subtitulo">Painel exclusivo do barbeiro Floyd.</p>
+
+      <form id="formLoginAdmin" style="margin-top: 15px;">
+        <div class="campo">
+          <label for="senhaAdmin" style="text-align: left;">Digite sua senha de acesso:</label>
+          <input type="password" id="senhaAdmin" placeholder="••••••••" required style="text-align: center; letter-spacing: 3px; font-size: 1.2rem;">
+          <small id="erroLogin" class="msg-erro-campo" style="display: block; text-align: center; margin-top: 8px;"></small>
+        </div>
+
+        <button type="submit" id="btnEntrarAdmin" class="btn-confirmar" style="margin-top: 15px; padding: 12px;">
+          Desbloquear Painel
+        </button>
+
+        <a href="index.html" class="link-voltar" style="display: block; margin-top: 15px; font-size: 0.85rem;">
+          ← Voltar para a tela de agendamento
+        </a>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cabeçalho do Admin -->
+  <header class="header">
+    <div class="container">
+      <img src="img/1002130483.jpg" alt="Floyd Barbershop" class="logo-img" style="max-width: 320px;">
+      <div class="barbershop-divider">
+        <span class="linha"></span>
+        <span class="subtitulo">PAINEL DO FLOYD (CRM)</span>
+        <span class="linha"></span>
+      </div>
+      <button type="button" id="btnSairAdmin" class="btn-secundario" style="margin-top: 10px;">
+        🔒 Bloquear Painel
+        </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. CARDS DE MÉTRICAS E FATURAMENTO DO DIA -->
+    <section class="admin-kpis">
+      <div class="kpi-card">
+        <span class="kpi-rotulo">Agendamentos</span>
+        <span id="kpiTotal" class="kpi-valor">0</span>
+      </div>
+      <div class="kpi-card faturamento">
+        <span class="kpi-rotulo">Previsão do Dia</span>
+        <span id="kpiFaturamento" class="kpi-valor">R$ 0,00</span>
+      </div>
+      <div class="kpi-card concluidos">
+        <span class="kpi-rotulo">Concluídos</span>
+        <span id="kpiConcluidos" class="kpi-valor">0</span>
+      </div>
+      <div class="kpi-card cancelados">
+        <span class="kpi-rotulo">Cancelados</span>
+        <span id="kpiCancelados" class="kpi-valor">0</span>
+      </div>
+    </section>
+
+    <!-- 2. BARRA DE CONTROLE: FILTRO DE DATA E ABAS DE STATUS -->
+    <section class="section" style="padding: 18px 25px;">
+      <div class="admin-filtros-topo">
+        <div class="filtro-data-admin">
+          <label for="filtroData">📅 Filtrar por Data:</label>
+          <input type="date" id="filtroData">
+          <button type="button" id="btnVerTodos" class="btn-secundario">Ver Todas as Datas</button>
+        </div>
+
+        <button type="button" id="btnRecarregar" class="btn-atualizar" title="Atualizar dados">
+          🔄 Atualizar Lista
+        </button>
+      </div>
+
+      <!-- Abas de Status -->
+      <div class="admin-abas-status">
+        <button type="button" class="aba-status ativa" data-status="todos">Todos (<span id="cont-todos">0</span>)</button>
+        <button type="button" class="aba-status" data-status="pendente">⏳ Pendentes (<span id="cont-pendente">0</span>)</button>
+        <button type="button" class="aba-status" data-status="confirmado">✅ Confirmados (<span id="cont-confirmado">0</span>)</button>
+        <button type="button" class="aba-status" data-status="concluido">✂️ Concluídos (<span id="cont-concluido">0</span>)</button>
+        <button type="button" class="aba-status" data-status="cancelado">❌ Cancelados (<span id="cont-cancelado">0</span>)</button>
+      </div>
+    </section>
+
+    <!-- 3. LISTAGEM DOS AGENDAMENTOS -->
+    <section class="section">
+      <h2 id="tituloLista">Agendamentos do Dia</h2>
+      
+      <div id="lista-agendamentos" class="admin-grid-agendamentos">
+        <p class="loading">Buscando agendamentos no banco de dados...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
