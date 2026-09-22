@@ -2,7 +2,6 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
-import routes from "./routes/agendamentoRoutes.js";
 import { obterQrCodeAtual } from "./services/whatsappClient.js";
 import agendamentoRoutes from "./routes/agendamentoRoutes.js";
 import servicoRoutes from "./routes/servicoRoutes.js";
@@ -47,6 +46,7 @@ app.get("/qr", (req, res) => {
   `);
 });
 
-app.use(routes);
+app.use(agendamentoRoutes);
+app.use(servicoRoutes);
 
 export default app;
