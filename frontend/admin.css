@@ -293,3 +293,113 @@
   width: 100%;
   height: 280px;
 }
+/* --- GESTÃO DE SERVIÇOS E PREÇOS (CRUD) --- */
+.admin-servicos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.btn-novo-servico {
+  background: #2ecc71;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-novo-servico:hover { opacity: 0.85; }
+
+.admin-grid-gestao-servicos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 15px;
+}
+
+.card-gestao-servico {
+  background: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid #e5242d;
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-gestao-servico h4 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.card-gestao-servico p {
+  color: #888;
+  font-size: 0.8rem;
+  margin: 4px 0 0 0;
+}
+
+.inputs-edicao-rapida {
+  display: flex;
+  gap: 10px;
+  background: #121212;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.inputs-edicao-rapida label {
+  font-size: 0.75rem;
+  color: #aaa;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.inputs-edicao-rapida input {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 0.9rem;
+  background: #1e1e1e;
+  border: 1px solid #333;
+  color: #fff;
+  border-radius: 4px;
+}
+
+.acoes-servico {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-salvar-servico {
+  flex: 1;
+  background: #2ecc71;
+  color: #fff;
+  border: none;
+  padding: 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn-salvar-servico:hover { background: #27ae60; }
+
+.btn-excluir-servico {
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn-excluir-servico:hover { background: #c0392b; }
