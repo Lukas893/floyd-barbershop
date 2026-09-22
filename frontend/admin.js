@@ -16,14 +16,20 @@ const btnSair = document.getElementById("btnSairAdmin");
 // 1. Verifica se o Floyd já se autenticou nesta sessão do navegador
 function verificarAutenticacao() {
   const autorizado = sessionStorage.getItem("floyd_admin_auth");
+  const painelHeader = document.getElementById("painelHeader");
+  const painelConteudo = document.getElementById("painelConteudo");
 
   if (autorizado === "true") {
     // Se já está logado, esconde o modal de senha e carrega os dados
     if (modalLogin) modalLogin.style.display = "none";
-    carregarPainel();
+    if (painelHeader) painelHeader.style.display = "block";
+    if (painelConteudo) painelConteudo.style.display = "block";
+    carregarPainel();  
   } else {
-    // Se não está logado, trava a tela com o modal
+    // Se não está logado, mostra APENAS a tela de senha e ESCONDE o painel
     if (modalLogin) modalLogin.style.display = "flex";
+    if (painelHeader) painelHeader.style.display = "none";
+    if (painelConteudo) painelConteudo.style.display = "none";
     if (inputSenha) inputSenha.focus();
   }
 }
@@ -49,6 +55,11 @@ if (formLogin) {
         // Salva a permissão temporária no sessionStorage
         sessionStorage.setItem("floyd_admin_auth", "true");
         modalLogin.style.display = "none";
+        // Libera o cabeçalho e o painel:
+        const painelHeader = document.getElementById("painelHeader");
+        const painelConteudo = document.getElementById("painelConteudo");
+        if (painelHeader) painelHeader.style.display = "block";
+        if (painelConteudo) painelConteudo.style.display = "block";
         inputSenha.value = "";
         carregarPainel(); // Libera o painel com as métricas e clientes!
       } else {

@@ -4,6 +4,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import routes from "./routes/agendamentoRoutes.js";
 import { obterQrCodeAtual } from "./services/whatsappClient.js";
+import agendamentoRoutes from "./routes/agendamentoRoutes.js";
+import servicoRoutes from "./routes/servicoRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

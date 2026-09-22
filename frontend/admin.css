@@ -228,3 +228,17 @@
 .btn-acao.concluir { background: #2ecc71; color: #fff; }
 .btn-acao.cancelar { background: #e74c3c; color: #fff; }
 .btn-acao.whatsapp { background: #25d366; color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
+
+/* Bloqueio de Tela Total para o Login do Admin */
+#modalLoginAdmin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vw;
+  background-color: #0c0c0c;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999999;
+}

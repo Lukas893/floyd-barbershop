@@ -1,5 +1,5 @@
 // Endereço da sua API Backend
-const API_URL = window.location.origin;
+const API_URL = window.location.port === "5500" ? "http://localhost:3000" : window.location.origin;
 const WHATSAPP_BARBEARIA = "5562993698573";
 
 // Variáveis para guardar as seleções do cliente
