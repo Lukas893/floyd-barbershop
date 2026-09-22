@@ -32,8 +32,8 @@ export async function notificarClienteWhatsApp({ idAgendamento, clienteNome, cli
   const qtdPessoas = detalhesPessoas?.length || 1;
   const BASE_URL = process.env.BASE_URL || "http://localhost:3000";
   const linkCancelar = `${BASE_URL}/cancelar.html?id=${idAgendamento}`;
-
-    
+  const listaAtendimentos = formatarTextoPessoas(detalhesPessoas, listaServicos );
+  
   const mensagem = 
   `Fala, *${clienteNome}*! ✂️
 

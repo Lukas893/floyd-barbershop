@@ -100,6 +100,7 @@ async function carregarPainel() {
     todosAgendamentos = await resposta.json();
 
     atualizarDashboard();
+    checarStatusWhatsApp();
   } catch (erro) {
     console.error("Erro ao carregar agendamentos:", erro);
     listaContainer.innerHTML = `<p class="aviso">Erro ao conectar com o backend. Verifique se o servidor está rodando.</p>`;
