@@ -292,5 +292,84 @@ btnVerTodos.addEventListener("click", () => {
 
 btnRecarregar.addEventListener("click", carregarPainel);
 
+// ========================================================
+// CONTROLE DO WHATSAPP DENTRO DO PAINEL ADMIN
+// ========================================================
+
+const btnStatusWhats = document.getElementById("btnStatusWhatsApp");
+const modalQr = document.getElementById("modalQrWhatsApp");
+const conteudoQr = document.getElementById("conteudoQrModal");
+const btnFecharQr = document.getElementById("btnFecharModalQr");
+
+let intervaloChecagemWhats = null;
+
+// 1. Checa se o WhatsApp já está conectado ou precisa do QR
+async function checarStatusWhatsApp() {
+  try {
+    const resposta = await fetch(`${API_URL}/admin/whatsapp-status`);
+    const dados = await resposta.json();
+
+    if (dados.conectado) {
+      if (btnStatusWhats) {
+        btnStatusWhats.innerHTML = "🟢 WhatsApp Conectado";
+        btnStatusWhats.style.borderColor = "#2ecc71";
+        btnStatusWhats.style.color = "#2ecc71";
+      }
+
+      if (conteudoQr) {
+        conteudoQr.innerHTML = `
+          <div style="padding: 20px;">
+            <p style="color: #2ecc71; font-size: 1.2rem; font-weight: bold; margin-bottom: 8px;">✅ Conectado com sucesso!</p>
+            <p style="color: #ccc; font-size: 0.9rem;">O sistema já está pronto para disparar confirmações e cancelamentos.</p>
+          </div>
+        `;
+      }
+    } else if (dados.qr) {
+      if (btnStatusWhats) {
+        btnStatusWhats.innerHTML = "🔴 Conectar WhatsApp";
+        btnStatusWhats.style.borderColor = "#e5242d";
+        btnStatusWhats.style.color = "#e5242d";
+      }
+
+      const urlImagem = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(dados.qr)}`;
+
+      if (conteudoQr) {
+        conteudoQr.innerHTML = `
+          <div style="background: #fff; display: inline-block; padding: 12px; border-radius: 8px; margin: 10px 0;">
+            <img src="${urlImagem}" alt="QR Code" style="display: block; width: 280px; height: 280px;" />
+          </div>
+          <p style="color: #aaa; font-size: 0.8rem;">Aponte a câmera do WhatsApp para a imagem acima.</p>
+        `;
+      }
+    }
+  } catch (err) {
+    console.error("Erro ao checar status do WhatsApp:", err);
+  }
+}
+
+// 2. Ao clicar no botão "Conectar WhatsApp" no topo:
+if (btnStatusWhats) {
+  btnStatusWhats.addEventListener("click", () => {
+    if (modalQr) modalQr.style.display = "flex";
+    checarStatusWhatsApp();
+
+    // Fica atualizando a cada 5 segundos enquanto a janela estiver aberta
+    if (!intervaloChecagemWhats) {
+      intervaloChecagemWhats = setInterval(checarStatusWhatsApp, 5000);
+    }
+  });
+}
+
+// 3. Ao fechar a janela:
+if (btnFecharQr) {
+  btnFecharQr.addEventListener("click", () => {
+    if (modalQr) modalQr.style.display = "none";
+    if (intervaloChecagemWhats) {
+      clearInterval(intervaloChecagemWhats);
+      intervaloChecagemWhats = null;
+    }
+  });
+}
+
 // Em vez de chamar carregarPainel() solto na última linha, chamamos:
 verificarAutenticacao();
