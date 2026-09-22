@@ -347,7 +347,7 @@ input:focus {
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100vw;
+  height: 100vh;
   background-color: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(6px);
   display: flex;
