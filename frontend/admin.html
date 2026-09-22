@@ -6,6 +6,7 @@
   <title>Floyd Barbershop - Painel Administrativo</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -55,6 +56,27 @@
   </header>
 
   <main id="painelConteudo" class="container" style="display: none;">
+
+    <!-- SEÇÃO DO GRÁFICO ESTILO CRIPTO / FINANCEIRO -->
+    <section class="section">
+      <div class="grafico-header">
+        <div>
+          <h2>📈 Evolução de Faturamento e Clientes</h2>
+          <p class="subtitulo-grafico">Histórico de desempenho e crescimento da barbearia.</p>
+        </div>
+        
+        <!-- Botões para alternar a visualização -->
+        <div class="botoes-tipo-grafico">
+          <button type="button" id="btnGraficoFaturamento" class="btn-tipo-grafico ativo">💰 Faturamento (R$)</button>
+          <button type="button" id="btnGraficoClientes" class="btn-tipo-grafico">👥 Clientes</button>
+        </div>
+      </div>
+
+      <!-- A tela onde o gráfico é desenhado -->
+      <div class="canvas-container">
+        <canvas id="graficoAdmin"></canvas>
+      </div>
+    </section>
 
     <!-- 1. CARDS DE MÉTRICAS E FATURAMENTO DO DIA -->
     <section class="admin-kpis">

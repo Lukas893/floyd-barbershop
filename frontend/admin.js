@@ -131,6 +131,7 @@ function atualizarDashboard() {
 
   // Renderiza os cards na tela
   renderizarCards(filtrados);
+  renderizarGrafico();
 }
 
 // 3. CALCULA MÉTRICAS E CONTADORES DE STATUS
@@ -369,6 +370,147 @@ if (btnFecharQr) {
       clearInterval(intervaloChecagemWhats);
       intervaloChecagemWhats = null;
     }
+  });
+}
+
+// ========================================================
+// GRÁFICO DE FATURAMENTO E CLIENTES (Chart.js)
+// ========================================================
+
+let instanciaGrafico = null;
+let modoGraficoAtual = "faturamento"; // "faturamento" ou "clientes"
+
+const btnGrafFaturamento = document.getElementById("btnGraficoFaturamento");
+const btnGrafClientes = document.getElementById("btnGraficoClientes");
+
+// 1. Processa todos os agendamentos e agrupa por dia
+function prepararDadosDoGrafico() {
+  const dadosPorData = {};
+
+  todosAgendamentos.forEach(ag => {
+    // Não contabiliza agendamentos cancelados no faturamento
+    if (ag.status === "cancelado") return;
+
+    const data = ag.data; // Formato DD/MM/AAAA ou YYYY-MM-DD
+    const valor = ag.servicos?.reduce((soma, s) => soma + (s.preco || 0), 0) || 0;
+
+    if (!dadosPorData[data]) {
+      dadosPorData[data] = { faturamento: 0, clientes: 0 };
+    }
+
+    dadosPorData[data].faturamento += valor;
+    dadosPorData[data].clientes += (ag.detalhePessoas?.length || ag.detalhesPessoas?.length || 1);
+  });
+
+  // Ordena as datas cronologicamente
+  const datasOrdenadas = Object.keys(dadosPorData).sort((a, b) => {
+    const dA = a.includes("/") ? a.split("/").reverse().join("-") : a;
+    const dB = b.includes("/") ? b.split("/").reverse().join("-") : b;
+    return dA.localeCompare(dB);
+  });
+
+  const labels = datasOrdenadas;
+  const valoresFaturamento = datasOrdenadas.map(d => dadosPorData[d].faturamento);
+  const valoresClientes = datasOrdenadas.map(d => dadosPorData[d].clientes);
+
+  return { labels, valoresFaturamento, valoresClientes };
+}
+
+// 2. Renderiza o gráfico com efeito de gradiente neon
+function renderizarGrafico() {
+  const canvas = document.getElementById("graficoAdmin");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  const { labels, valoresFaturamento, valoresClientes } = prepararDadosDoGrafico();
+  const ctx = canvas.getContext("2d");
+
+  // Cria o gradiente vermelho estilo crypto (vermelho escuro sumindo para o preto)
+  const gradiente = ctx.createLinearGradient(0, 0, 0, 260);
+  gradiente.addColorStop(0, "rgba(229, 36, 45, 0.45)");
+  gradiente.addColorStop(1, "rgba(229, 36, 45, 0.0)");
+
+  const isFaturamento = modoGraficoAtual === "faturamento";
+  const dadosExibidos = isFaturamento ? valoresFaturamento : valoresClientes;
+  const tituloLegenda = isFaturamento ? "Faturamento (R$)" : "Clientes Atendidos";
+
+  // Se já existia um gráfico desenhado antes, destrói para atualizar com os dados novos
+  if (instanciaGrafico) {
+    instanciaGrafico.destroy();
+  }
+
+  instanciaGrafico = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels.length > 0 ? labels : ["Sem dados"],
+      datasets: [{
+        label: tituloLegenda,
+        data: dadosExibidos.length > 0 ? dadosExibidos : [0],
+        borderColor: "#e5242d",                     // Linha vermelha Floyd
+        borderWidth: 3,
+        backgroundColor: gradiente,                // Área preenchida com gradiente
+        fill: true,                                // Efeito de sombra
+        tension: 0.4,                              // Curva suave da linha estilo crypto
+        pointBackgroundColor: "#fff",
+        pointBorderColor: "#e5242d",
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 7
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#181818",
+          titleColor: "#aaa",
+          bodyColor: "#fff",
+          borderColor: "#e5242d",
+          borderWidth: 1,
+          padding: 12,
+          callbacks: {
+            label: function(context) {
+              const valor = context.parsed.y;
+              return isFaturamento ? ` Faturamento: R$ ${valor.toFixed(2)}` : ` Clientes: ${valor}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: "rgba(255, 255, 255, 0.05)" },
+          ticks: { color: "#777", font: { size: 11 } }
+        },
+        y: {
+          grid: { color: "rgba(255, 255, 255, 0.05)" },
+          ticks: {
+            color: "#777",
+            font: { size: 11 },
+            callback: function(valor) {
+              return isFaturamento ? "R$ " + valor : valor;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// 3. Botões para alternar entre Faturamento e Clientes
+if (btnGrafFaturamento && btnGrafClientes) {
+  btnGrafFaturamento.addEventListener("click", () => {
+    btnGrafFaturamento.classList.add("ativo");
+    btnGrafClientes.classList.remove("ativo");
+    modoGraficoAtual = "faturamento";
+    renderizarGrafico();
+  });
+
+  btnGrafClientes.addEventListener("click", () => {
+    btnGrafClientes.classList.add("ativo");
+    btnGrafFaturamento.classList.remove("ativo");
+    modoGraficoAtual = "clientes";
+    renderizarGrafico();
   });
 }
 
