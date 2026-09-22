@@ -101,6 +101,7 @@ async function carregarPainel() {
 
     atualizarDashboard();
     checarStatusWhatsApp();
+    carregarTabelaServicos();
   } catch (erro) {
     console.error("Erro ao carregar agendamentos:", erro);
     listaContainer.innerHTML = `<p class="aviso">Erro ao conectar com o backend. Verifique se o servidor está rodando.</p>`;
@@ -511,6 +512,178 @@ if (btnGrafFaturamento && btnGrafClientes) {
     btnGrafFaturamento.classList.remove("ativo");
     modoGraficoAtual = "clientes";
     renderizarGrafico();
+  });
+}
+// ========================================================
+// GESTÃO DE SERVIÇOS E PREÇOS (CRUD)
+// ========================================================
+
+const listaGestaoServicos = document.getElementById("lista-gestao-servicos");
+const modalNovoServico = document.getElementById("modalNovoServico");
+const btnAbrirModalServico = document.getElementById("btnAbrirModalNovoServico");
+const btnCancelarServico = document.getElementById("btnCancelarNovoServico");
+const formNovoServico = document.getElementById("formNovoServico");
+
+// 1. Busca todos os serviços cadastrados no Atlas e desenha na tela
+async function carregarTabelaServicos() {
+  if (!listaGestaoServicos) return;
+
+  try {
+    const resposta = await fetch(`${API_URL}/servicos`);
+    const servicos = await resposta.json();
+
+    if (!servicos || servicos.length === 0) {
+      listaGestaoServicos.innerHTML = `<p class="aviso">Nenhum serviço cadastrado no momento.</p>`;
+      return;
+    }
+
+    listaGestaoServicos.innerHTML = "";
+
+    servicos.forEach(s => {
+      const card = document.createElement("div");
+      card.className = "card-gestao-servico";
+      card.innerHTML = `
+        <div>
+          <h4>${s.nome}</h4>
+          <p>${s.descricao || "Sem descrição informada."}</p>
+          <span style="font-size: 0.75rem; color: #e5242d; text-transform: uppercase; font-weight: bold; margin-top: 4px; display: inline-block;">
+            Categoria: ${s.categoria || "Geral"}
+          </span>
+        </div>
+
+        <!-- Campos de Edição Rápida de Preço e Duração -->
+        <div class="inputs-edicao-rapida">
+          <div style="flex: 1;">
+            <label>Preço (R$):</label>
+            <input type="number" id="preco-${s._id}" value="${s.preco}" step="0.50">
+          </div>
+          <div style="flex: 1;">
+            <label>Duração (min):</label>
+            <input type="number" id="duracao-${s._id}" value="${s.duracao || 30}" step="5">
+          </div>
+        </div>
+
+        <!-- Botões de Salvar e Excluir -->
+        <div class="acoes-servico">
+          <button type="button" class="btn-salvar-servico" onclick="salvarAlteracaoServico('${s._id}')">
+            💾 Salvar
+          </button>
+          <button type="button" class="btn-excluir-servico" onclick="excluirServico('${s._id}', '${s.nome}')">
+            🗑️
+          </button>
+        </div>
+      `;
+
+      listaGestaoServicos.appendChild(card);
+    });
+
+  } catch (err) {
+    console.error("Erro ao carregar serviços no admin:", err);
+    listaGestaoServicos.innerHTML = `<p class="aviso">Erro ao carregar a tabela de serviços.</p>`;
+  }
+}
+
+// 2. Salva as alterações de preço e duração com 1 clique (PUT /servicos/:id)
+async function salvarAlteracaoServico(id) {
+  const inputPreco = document.getElementById(`preco-${id}`);
+  const inputDuracao = document.getElementById(`duracao-${id}`);
+
+  const novoPreco = parseFloat(inputPreco.value);
+  const novaDuracao = parseInt(inputDuracao.value, 10);
+
+  if (isNaN(novoPreco) || novoPreco <= 0) {
+    alert("Por favor, informe um preço válido.");
+    return;
+  }
+
+  try {
+    const resposta = await fetch(`${API_URL}/servicos/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        preco: novoPreco,
+        duracao: novaDuracao
+      })
+    });
+
+    if (resposta.ok) {
+      alert("✅ Serviço atualizado com sucesso!");
+      carregarTabelaServicos(); // Atualiza a tabela
+    } else {
+      alert("Erro ao salvar alterações do serviço.");
+    }
+  } catch (err) {
+    console.error("Erro na atualização:", err);
+    alert("Erro de conexão ao salvar.");
+  }
+}
+
+// 3. Cadastra um novo serviço (POST /servicos)
+if (formNovoServico) {
+  formNovoServico.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const novoServico = {
+      nome: document.getElementById("novoNomeServico").value.trim(),
+      preco: parseFloat(document.getElementById("novoPrecoServico").value),
+      duracao: parseInt(document.getElementById("novaDuracaoServico").value, 10),
+      categoria: document.getElementById("novaCategoriaServico").value,
+      descricao: document.getElementById("novaDescricaoServico").value.trim()
+    };
+
+    try {
+      const resposta = await fetch(`${API_URL}/servicos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(novoServico)
+      });
+
+      if (resposta.ok) {
+        alert("✂️ Novo serviço cadastrado com sucesso!");
+        modalNovoServico.style.display = "none";
+        formNovoServico.reset();
+        carregarTabelaServicos(); // Atualiza na hora!
+      } else {
+        alert("Erro ao cadastrar novo serviço.");
+      }
+    } catch (err) {
+      alert("Erro de conexão ao cadastrar serviço.");
+    }
+  });
+}
+
+// 4. Exclui um serviço (DELETE /servicos/:id)
+async function excluirServico(id, nome) {
+  if (!confirm(`Tem certeza que deseja excluir o serviço "${nome}"?`)) {
+    return;
+  }
+
+  try {
+    const resposta = await fetch(`${API_URL}/servicos/${id}`, {
+      method: "DELETE"
+    });
+
+    if (resposta.ok) {
+      alert(`Serviço "${nome}" excluído.`);
+      carregarTabelaServicos();
+    } else {
+      alert("Não foi possível excluir o serviço.");
+    }
+  } catch (err) {
+    alert("Erro de conexão ao excluir.");
+  }
+}
+
+// 5. Controle do Modal de Novo Serviço
+if (btnAbrirModalServico) {
+  btnAbrirModalServico.addEventListener("click", () => {
+    modalNovoServico.style.display = "flex";
+  });
+}
+
+if (btnCancelarServico) {
+  btnCancelarServico.addEventListener("click", () => {
+    modalNovoServico.style.display = "none";
   });
 }
 
