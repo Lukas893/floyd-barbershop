@@ -687,5 +687,23 @@ if (btnCancelarServico) {
   });
 }
 
+// 6. Controle de Abrir e Fechar o Modal de Serviços e Preços
+const btnAbrirGestao = document.getElementById("btnAbrirGestaoServicos");
+const modalGestao = document.getElementById("modalGestaoServicos");
+const btnFecharGestao = document.getElementById("btnFecharGestaoServicos");
+
+if (btnAbrirGestao) {
+  btnAbrirGestao.addEventListener("click", () => {
+    if (modalGestao) modalGestao.style.display = "flex";
+    carregarTabelaServicos(); // Atualiza a tabela sempre que abrir
+  });
+}
+
+if (btnFecharGestao) {
+  btnFecharGestao.addEventListener("click", () => {
+    if (modalGestao) modalGestao.style.display = "none";
+  });
+}
+
 // Em vez de chamar carregarPainel() solto na última linha, chamamos:
 verificarAutenticacao();
