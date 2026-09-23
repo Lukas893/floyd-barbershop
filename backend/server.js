@@ -2,6 +2,7 @@ import "dotenv/config";
 import app from "./src/app.js";
 import conectarDataBase from "./src/dbConnect.js";
 import { iniciarWhatsApp } from "./src/services/whatsappClient.js";
+import { iniciarCronLembretes } from "./src/cron/lembreteCron.js"; // 1. Importa a rotina
 
 const PORT = process.env.PORT || 3000;
 
@@ -15,6 +16,7 @@ try {
   console.log("Conexão com o banco de dados realizada com sucesso!");
 
   iniciarWhatsApp();
+  iniciarCronLembretes(); // 2. Inicia o monitoramento de lembretes a cada 30 min
 
   app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}`);
