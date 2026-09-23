@@ -95,17 +95,42 @@ dataInput.addEventListener("change", async () => {
 
     gridHorariosContainer.innerHTML = "";
 
+    // ============================================================
+    // 1. PEGA A HORA E MINUTO ATUAIS DE HOJE:
+    // ============================================================
+    const agora = new Date();
+    const anoAtual = agora.getFullYear();
+    const mesAtual = String(agora.getMonth() + 1).padStart(2, "0");
+    const diaAtual = String(agora.getDate()).padStart(2, "0");
+    const hojeStr = `${anoAtual}-${mesAtual}-${diaAtual}`;
+
+    const horaAtual = agora.getHours();
+    const minutoAtual = agora.getMinutes();
+
+    // ============================================================
+    // 2. GERA OS BOTÕES BLOQUEANDO OS QUE JÁ PASSARAM:
+    // ============================================================
     HORARIOS_BARBEARIA.forEach(hora => {
       const botao = document.createElement("button");
       botao.type = "button";
       botao.classList.add("btn-horario");
       botao.innerText = hora;
 
-      // Se o horário já estiver ocupado no MongoDB, desabilita o botão
+      // Calcula se o horário já passou se a data escolhida for hoje
+      const [h, m] = hora.split(":").map(Number);
+      const horarioJaPassou = (dataEscolhida === hojeStr) && (h < horaAtual || (h === horaAtual && m <= minutoAtual));
+
       if (ocupados.includes(hora)) {
+        // Bloqueado pelo MongoDB (outro cliente já reservou)
         botao.disabled = true;
-        botao.title = "Horário já reservado";
+        botao.title = "Horário já reservado por outro cliente";
+      } else if (horarioJaPassou) {
+        // Bloqueado pelo Relógio (já passou da hora hoje)
+        botao.disabled = true;
+        botao.title = "Este horário já passou hoje";
+        botao.classList.add("passado");
       } else {
+        // Horário disponível para agendar
         botao.addEventListener("click", () => {
           document.querySelectorAll(".btn-horario").forEach(b => b.classList.remove("selecionado"));
           botao.classList.add("selecionado");

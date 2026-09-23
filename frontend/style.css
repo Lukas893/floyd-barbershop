@@ -591,3 +591,58 @@ input:focus {
   color: #aaa;
   margin-bottom: 6px;
 }
+/* ============================================================
+   OTIMIZAÇÃO MOBILE (CELULAR) & CALENDÁRIO ESCURO
+   ============================================================ */
+
+/* 1. Força o navegador do celular a usar o tema escuro nativo */
+input[type="date"] {
+  color-scheme: dark; /* Faz o seletor do Android/iOS abrir no tema preto */
+  position: relative;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* 2. Deixa o ícone do calendário branco e bem visível no celular */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1); /* Inverte o ícone preto para branco puro */
+  cursor: pointer;
+  opacity: 0.8;
+  font-size: 1.1rem;
+}
+
+/* 3. Estilo para os horários que já passaram */
+.btn-horario:disabled.passado {
+  background: #111;
+  color: #333;
+  border-color: #1a1a1a;
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/* 4. Ajustes finos para telas de celular (Responsividade) */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .grid-horarios {
+    grid-template-columns: repeat(4, 1fr); /* 4 horários por linha no celular */
+    gap: 8px;
+  }
+
+  .btn-horario {
+    padding: 12px 2px; /* Área de toque confortável para o dedo */
+    font-size: 0.9rem;
+  }
+
+  .modal-box {
+    padding: 20px 16px;
+    width: 95%;
+  }
+
+  .btn-confirmar {
+    padding: 16px;
+    font-size: 1rem;
+  }
+}

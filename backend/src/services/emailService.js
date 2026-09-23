@@ -1,5 +1,4 @@
 import dotenv from "dotenv";
-import nodemailer from "nodemailer";
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -7,19 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
-// Configuração do Servidor de Envio (SMTP)
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  },
-  connectionTimeout: 10000
-});
-
-// 1. Recebe o 'idAgendamento' nos parâmetros
+// Envio de E-mail de Alta Confiabilidade via API HTTP Brevo (Sem bloqueio de porta)
 export async function enviarEmailConfirmacao({ 
   idAgendamento, 
   clienteNome, 
@@ -34,9 +21,10 @@ export async function enviarEmailConfirmacao({
 
   const totalFormatado = Number(valorTotal || 0).toFixed(2);
   const qtdPessoas = detalhesPessoas?.length || 1;
-  const linkCancelar = `http://localhost:3000/cancelar.html?id=${idAgendamento}`;
+  const BASE_URL = process.env.BASE_URL || "http://localhost:3000";
+  const linkCancelar = `${BASE_URL}/cancelar.html?id=${idAgendamento}`;
 
-  // Monta a lista detalhada de pessoas e cortes
+  // Monta a lista detalhada de cada pessoa e seus cortes
   let listaAtendimentosHtml = "";
   if (detalhesPessoas && detalhesPessoas.length > 0) {
     listaAtendimentosHtml = detalhesPessoas.map((p, idx) => {
@@ -73,10 +61,10 @@ export async function enviarEmailConfirmacao({
         <p style="color: #777777; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin: 0;">Tradição, Estilo e Atendimento de Excelência</p>
       </div>
 
-      <!-- Caixa de Detalhes do Agendamento -->
+      <!-- Caixa de Detalhes -->
       <div style="background-color: #141414; padding: 22px; border-radius: 8px; border-left: 4px solid #e5242d; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
         <h2 style="color: #ffffff; font-size: 18px; margin-top: 0; margin-bottom: 8px;">Fala, ${clienteNome}! 👋</h2>
-        <p style="color: #cccccc; font-size: 14px; margin-bottom: 15px;">Seu agendamento para <strong>${qtdPessoas} pessoa(s)</strong> na <strong>Floyd Barbershop</strong> foi registrado com sucesso.</p>
+        <p style="color: #cccccc; font-size: 14px; margin-bottom: 15px;">Seu agendamento para <strong>${qtdPessoas} pessoa(s)</strong> na <strong>Floyd Barbershop</strong> foi confirmado com sucesso.</p>
 
         <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 15px 0;">
 
@@ -92,7 +80,7 @@ export async function enviarEmailConfirmacao({
           💰 <strong>Valor Total do Grupo:</strong> R$ ${totalFormatado}
         </p>
 
-        <!-- BLOCO COM O BOTÃO DE CANCELAR DENTRO DO E-MAIL -->
+        <!-- Botão de Cancelamento -->
         <div style="margin-top: 20px; padding: 15px; background: #1c1c1c; border-radius: 6px; text-align: center;">
           <p style="margin: 0 0 10px 0; color: #aaa; font-size: 13px;">Precisa cancelar ou liberar a sua vaga?</p>
           <a href="${linkCancelar}" style="display: inline-block; background: #e5242d; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; font-size: 13px;">
@@ -101,7 +89,6 @@ export async function enviarEmailConfirmacao({
         </div>
       </div>
 
-      <!-- Rodapé -->
       <div style="text-align: center; margin-top: 25px; color: #666666; font-size: 12px; line-height: 1.5;">
         <p style="margin-bottom: 5px;">Te esperamos no horário marcado! Floyd Barbershop.</p>
         <p style="color: #444444; font-size: 11px; margin-top: 10px;">© 2026 Floyd Barbershop. Todos os direitos reservados.</p>
@@ -110,15 +97,38 @@ export async function enviarEmailConfirmacao({
     </div>
   `;
 
+  // Disparo via API HTTP Brevo (Porta 443 - Imune a bloqueios de nuvem)
+  const apiKey = process.env.BREVO_API_KEY;
+  const remetente = process.env.EMAIL_USER || "lukas12062019@gmail.com";
+
+  if (!apiKey) {
+    console.error("⚠️ BREVO_API_KEY não encontrada nas variáveis de ambiente.");
+    return;
+  }
+
   try {
-    await transporter.sendMail({
-      from: `"Floyd Barbershop" <${process.env.EMAIL_USER}>`,
-      to: clienteEmail,
-      subject: `✂️ Agendamento Confirmado (${qtdPessoas} pessoa(s)) - Floyd Barbershop (${data} às ${horario})`,
-      html: conteudoHtml
+    const resposta = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "api-key": apiKey,
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        sender: { name: "Floyd Barbershop", email: remetente },
+        to: [{ email: clienteEmail, name: clienteNome }],
+        subject: `✂️ Agendamento Confirmado (${qtdPessoas} pessoa(s)) - Floyd Barbershop`,
+        htmlContent: conteudoHtml
+      })
     });
-    console.log(`✉️ E-mail de confirmação enviado com sucesso para ${clienteEmail}`);
+
+    if (resposta.ok) {
+      console.log(`✉️ E-mail de confirmação entregue via API para ${clienteEmail}`);
+    } else {
+      const errData = await resposta.json();
+      console.error("Erro na API do Brevo:", errData);
+    }
   } catch (erro) {
-    console.error("Falha ao enviar e-mail:", erro.message);
+    console.error("Falha ao enviar e-mail via API:", erro.message);
   }
 }
