@@ -44,9 +44,13 @@ class AgendamentoController{
         return res.status(400).json({ mensagem: "Selecione ao menos um serviço." });
       }
 
+      // Variação de horario ocupado:
+      const dataBR = data.includes("-") ? data.split("-").reverse().join("/") : data;
+      const dataISO = data.includes("/") ? data.split("/").reverse().join("-") : data;
+
       // Validação de horário ocupado
       const horarioOcupado = await agendamento.findOne({
-        data,
+        data: { $in: [data, dataBR, dataISO]} ,
         horario,
         status: { $ne: "cancelado" }
       });
@@ -162,8 +166,15 @@ class AgendamentoController{
     static async agendamentosDoDia(req, res){
         try {
             const { data } = req.params;
+            // Gera as duas variações da data (com traço e com barra) para não errar nunca:
+            const dataBR = data.includes("-") ? data.split("-").reverse().join("/") : data;
+            const dataISO = data.includes("/") ? data.split("/").reverse().join("-") : data;
+
             const agendamentosDoDia = await agendamento
-            .find({ data,status: { $ne: "cancelado" }})
+            .find({ 
+              data: { $in: [data, dataBR, dataISO] },
+              status: { $ne: "cancelado" }
+            })
             .populate("servicos");
 
             const horariosOcupados = [];

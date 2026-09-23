@@ -110,28 +110,42 @@ async function carregarPainel() {
 
 // 2. FILTRA OS DADOS E RENDERIZA NA TELA
 function atualizarDashboard() {
-  const dataSelecionada = filtroData.value;
+  const dataSelecionada = filtroData.value; // formato YYYY-MM-DD
+  const rotuloFaturamento = document.querySelector(".kpi-card.faturamento .kpi-rotulo");
 
-  // Filtra por data (se houver data selecionada)
   let filtrados = todosAgendamentos;
+
   if (dataSelecionada) {
-    filtrados = filtrados.filter(ag => {
-      // Converte data para bater no formato YYYY-MM-DD
-      const dataFormatada = ag.data.includes("/") ? ag.data.split("/").reverse().join("-") : ag.data;
-      return dataFormatada === dataSelecionada;
+    // Converte a data do filtro para YYYY-MM-DD e DD/MM/YYYY
+    const [ano, mes, dia] = dataSelecionada.split("-");
+    const dataBR = `${dia}/${mes}/${ano}`;
+
+    // Filtra comparando com os dois formatos:
+    filtrados = todosAgendamentos.filter(ag => {
+      const dataAg = ag.data?.trim();
+      return dataAg === dataSelecionada || dataAg === dataBR;
     });
+
+    if (rotuloFaturamento) {
+      rotuloFaturamento.textContent = `Previsão (${dia}/${mes})`;
+    }
+  } else {
+    // Se estiver vendo todas as datas:
+    if (rotuloFaturamento) {
+      rotuloFaturamento.textContent = "Faturamento Total (Geral)";
+    }
   }
 
-  // Calcula as métricas (KPIs)
+  // Calcula as métricas apenas dos agendamentos filtrados:
   calcularMetricas(filtrados);
 
-  // Filtra por Status (Todos, Pendente, Confirmado, etc.)
+  // Filtra por status das abas (Todos, Pendente, Confirmado, etc.)
+  let paraExibir = filtrados;
   if (statusFiltroAtual !== "todos") {
-    filtrados = filtrados.filter(ag => (ag.status || "pendente") === statusFiltroAtual);
+    paraExibir = filtrados.filter(ag => (ag.status || "pendente") === statusFiltroAtual);
   }
 
-  // Renderiza os cards na tela
-  renderizarCards(filtrados);
+  renderizarCards(paraExibir);
   renderizarGrafico();
 }
 

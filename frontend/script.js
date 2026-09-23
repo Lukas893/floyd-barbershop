@@ -114,32 +114,84 @@ dataInput.addEventListener("change", async () => {
     const horaAtual = agora.getHours();
     const minutoAtual = agora.getMinutes();
 
-    // 2. Desenha cada botão bloqueando o que já passou hoje
+    // ============================================================
+    // 2. CALCULA QUANTOS BLOCOS DE 30 MINUTOS O GRUPO PRECISA
+    // ============================================================
+    const pessoas = typeof obterDadosPessoas === "function" ? obterDadosPessoas() : [];
+    let duracaoTotalGrupo = 0;
+
+    pessoas.forEach(p => {
+      const servicosDestaPessoa = todosOsServicos.filter(s => p.servicos && p.servicos.includes(s._id));
+      const tempoPessoa = servicosDestaPessoa.reduce((acc, s) => acc + (s.duracao || 30), 0);
+      duracaoTotalGrupo += (tempoPessoa || 30);
+    });
+
+    // Se ninguém marcou nada ainda, assume o padrão de 30 min (1 bloco)
+    if (duracaoTotalGrupo === 0) duracaoTotalGrupo = 30;
+    const blocosNecessarios = Math.ceil(duracaoTotalGrupo / 30);
+
+    // ============================================================
+    // 3. FUNÇÃO AUXILIAR: SOMA MINUTOS EM UM HORÁRIO
+    // ============================================================
+    function calcularProximoHorario(horarioStr, minutosParaAdicionar) {
+      let [h, m] = horarioStr.split(":").map(Number);
+      m += minutosParaAdicionar;
+      while (m >= 60) {
+        h += 1;
+        m -= 60;
+      }
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    // ============================================================
+    // 4. DESENHA OS BOTÕES COM A TRAVA CONSECUTIVA ATIVA
+    // ============================================================
     HORARIOS_BARBEARIA.forEach(hora => {
       const botao = document.createElement("button");
       botao.type = "button";
       botao.classList.add("btn-horario");
       botao.innerText = hora;
 
-      // Pega hora e minuto do botão (ex: "08:30" -> h=8, m=30)
+      // Checa se o horário de início já passou hoje
       const [h, m] = hora.split(":").map(Number);
-      
-      // Se for hoje, confere se o horário já ficou para trás
       const horarioJaPassou = ehHoje && (h < horaAtual || (h === horaAtual && m <= minutoAtual));
 
-      if (ocupados.includes(hora)) {
-        // Bloqueado pelo banco (outro cliente agendou)
+      // TRAVA CONSECUTIVA: Checa se TODOS os blocos seguintes estão livres
+      let temConflitoNaSequencia = false;
+      let motivoConflito = "";
+
+      for (let b = 0; b < blocosNecessarios; b++) {
+        const horarioDoBloco = calcularProximoHorario(hora, b * 30);
+
+        // Ultrapassa o encerramento do expediente
+        if (!HORARIOS_BARBEARIA.includes(horarioDoBloco)) {
+          temConflitoNaSequencia = true;
+          motivoConflito = `O atendimento de ${duracaoTotalGrupo} min ultrapassa o horário de fechamento.`;
+          break;
+        }
+
+        // Bloco já reservado por outro cliente
+        if (ocupados.includes(horarioDoBloco)) {
+          temConflitoNaSequencia = true;
+          motivoConflito = `Tempo insuficiente: o horário das ${horarioDoBloco} já está reservado.`;
+          break;
+        }
+      }
+
+      // Aplica bloqueio ou libera para clique
+      if (horarioJaPassou) {
         botao.disabled = true;
-        botao.title = "Horário já reservado por outro cliente";
-      } else if (horarioJaPassou) {
-        // Bloqueado pelo relógio (já passou da hora hoje)
+        botao.title = "Este horário já passou hoje.";
+        botao.style.textDecoration = "line-through";
+        botao.style.opacity = "0.35";
+        botao.style.cursor = "not-allowed";
+      } else if (temConflitoNaSequencia) {
         botao.disabled = true;
-        botao.title = "Este horário já passou hoje";
+        botao.title = motivoConflito;
         botao.style.textDecoration = "line-through";
         botao.style.opacity = "0.35";
         botao.style.cursor = "not-allowed";
       } else {
-        // Horário 100% livre para clicar!
         botao.addEventListener("click", () => {
           document.querySelectorAll(".btn-horario").forEach(b => b.classList.remove("selecionado"));
           botao.classList.add("selecionado");
