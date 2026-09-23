@@ -1,7 +1,7 @@
 import agendamento from "../models/Agendamentos.js";
 import servico from "../models/Servicos.js";
 import { enviarEmailConfirmacao } from "../services/emailService.js";
-import { notificarClienteWhatsApp, notificarBarbeiroWhatsApp, notificarCancelamentoWhatsApp } from "../services/whatsappService.js";
+import { notificarClienteWhatsApp, notificarBarbeiroWhatsApp, notificarCancelamentoWhatsApp, notificarAprovacaoWhatsApp } from "../services/whatsappService.js";
 
 class AgendamentoController{
     // Listar todos os agendamentos com dados completos do serviço
@@ -128,18 +128,28 @@ class AgendamentoController{
       if (!agendamentoAtualizado) {
         return res.status(404).json({ mensagem: "Agendamento não encontrado." });
       }
+      // SE O FLOYD CONFIRMAR O AGENDAMENTO:
+      if (status === "confirmado") {
+        const valorCalculado = agendamentoAtualizado.servicos?.reduce((acc, s) => acc + (s.preco || 0), 0) || 0;
 
-      // Dispara os alertas se for cancelado
+        notificarAprovacaoWhatsApp({
+          clienteNome: agendamentoAtualizado.clienteNome,
+          clienteTelefone: agendamentoAtualizado.clienteTelefone,
+          data: agendamentoAtualizado.data,
+          horario: agendamentoAtualizado.horario,
+          valorTotal: valorCalculado
+        }).catch(err => console.error("Erro ao notificar aprovação no WhatsApp:", err.message));
+      }
+
+      // SE FOR CANCELAMENTO:
       if (status === "cancelado") {
-        notificarCancelamentoWhatsApp({
+        notificarCancelamentoWhatsApp({        
           clienteNome: agendamentoAtualizado.clienteNome,
           clienteTelefone: agendamentoAtualizado.clienteTelefone,
           data: agendamentoAtualizado.data,
           horario: agendamentoAtualizado.horario
-        }).catch(err => console.error("Erro ao notificar cancelamento no WhatsApp:", err.message));
+        }).catch(err => console.error("Erro ao notificar cancelamento:", err.message));
       }
-      // ================================================================
-
       res.status(200).json({
         mensagem: "Status do agendamento atualizado com sucesso!",
         agendamento: agendamentoAtualizado

@@ -37,20 +37,21 @@ export async function notificarClienteWhatsApp({ idAgendamento, clienteNome, cli
   const mensagem = 
   `Fala, *${clienteNome}*! ✂️
 
-  Recebemos seu agendamento para *${qtdPessoas} pessoa(s)* na *Floyd Barbershop*!
+  Recebemos sua solicitação de agendamento para *${qtdPessoas} pessoa(s)* na *Floyd Barbershop*!
 
   📅 *Data:* ${data}
-  ⏰ *Horário de Chegada:* ${horario}
+  ⏰ *Horário Solicitado:* ${horario}
 
-  ✂️ *Atendimentos em sequência:*
+  ✂️ *Atendimentos:*
     ${listaAtendimentos}
 
-  💰 *Valor Total do Grupo:* R$ ${totalFormatado}
+  💰 *Valor Previsto:* R$ ${totalFormatado}
 
-  ⚠️ *Precisa cancelar ou remarcar?*
-  Acesse: ${linkCancelar}
+  ⏳ *Status:* AGUARDANDO APROVAÇÃO DO BARBEIRO
+  O Floyd já foi notificado. Assim que ele confirmar seu horário na agenda, você receberá a aprovação aqui!
 
-  Agradecemos a preferência! Te esperamos lá.`;
+  ⚠️ *Precisa cancelar o pedido?*
+  Acesse: ${linkCancelar}`;;
     
     if (clienteTelefone) {
       await enviarMensagemWhatsApp(clienteTelefone, mensagem);
@@ -115,6 +116,26 @@ Quando quiser agendar um novo corte, acesse nosso site. Te esperamos em breve na
   // Dispara a confirmação para o cliente
   if (clienteTelefone) {
     await enviarMensagemWhatsApp(clienteTelefone, msgCliente);
+  }
+}
+
+// 5. Notificação de APROVAÇÃO (Dispara quando o Floyd clica em Confirmar no painel)
+export async function notificarAprovacaoWhatsApp({ clienteNome, clienteTelefone, data, horario, valorTotal }) {
+  const totalFormatado = Number(valorTotal || 0).toFixed(2);
+
+  const mensagem = 
+  `🎉 *AGENDAMENTO CONFIRMADO!* ✂️
+
+  Fala, *${clienteNome}*! O Floyd acabou de aprovar o seu horário na *Floyd Barbershop*!
+
+  📅 *Data:* ${data}
+  ⏰ *Horário Confirmado:* ${horario}
+  💰 *Valor:* R$ ${totalFormatado}
+
+  Seu horário está garantido na bancada. Te esperamos lá no horário marcado!`;
+
+  if (clienteTelefone) {
+    await enviarMensagemWhatsApp(clienteTelefone, mensagem);
   }
 }
 

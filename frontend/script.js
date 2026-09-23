@@ -76,16 +76,19 @@ async function carregarServicos() {
   }
 }
 
-// -------------------------------------------------------------
-// 2. BUSCAR HORÁRIOS OCUPADOS QUANDO O CLIENTE ESCOLHE A DATA
-// -------------------------------------------------------------
+// ========================================================
+// 2. SELEÇÃO DE DATA E HORÁRIOS (COM TRAVA DO PASSADO)
+// ========================================================
 dataInput.addEventListener("change", async () => {
   const dataEscolhida = dataInput.value;
   if (!dataEscolhida) return;
 
-  atualizarAvisoDomingo(dataInput);
+  // Atualiza o aviso de domingo se houver
+  if (typeof atualizarAvisoDomingo === "function") {
+    atualizarAvisoDomingo(dataInput);
+  }
 
-  gridHorariosContainer.innerHTML = "<p class='loading'>Verificando agendamento...</p>";
+  gridHorariosContainer.innerHTML = "<p class='loading'>Verificando horários disponíveis...</p>";
   horarioSelecionado = null;
 
   try {
@@ -95,42 +98,48 @@ dataInput.addEventListener("change", async () => {
 
     gridHorariosContainer.innerHTML = "";
 
-    // ============================================================
-    // 1. PEGA A HORA E MINUTO ATUAIS DE HOJE:
-    // ============================================================
+    // 1. Pega o dia de HOJE de forma padronizada (YYYY-MM-DD)
     const agora = new Date();
-    const anoAtual = agora.getFullYear();
-    const mesAtual = String(agora.getMonth() + 1).padStart(2, "0");
-    const diaAtual = String(agora.getDate()).padStart(2, "0");
-    const hojeStr = `${anoAtual}-${mesAtual}-${diaAtual}`;
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
+    const dia = String(agora.getDate()).padStart(2, "0");
+    const hojePadrao = `${ano}-${mes}-${dia}`;
 
+    // Normaliza a data escolhida para o mesmo padrão YYYY-MM-DD
+    const dataEscolhidaPadrao = dataEscolhida.includes("/")
+      ? dataEscolhida.split("/").reverse().join("-")
+      : dataEscolhida;
+
+    const ehHoje = (dataEscolhidaPadrao === hojePadrao);
     const horaAtual = agora.getHours();
     const minutoAtual = agora.getMinutes();
 
-    // ============================================================
-    // 2. GERA OS BOTÕES BLOQUEANDO OS QUE JÁ PASSARAM:
-    // ============================================================
+    // 2. Desenha cada botão bloqueando o que já passou hoje
     HORARIOS_BARBEARIA.forEach(hora => {
       const botao = document.createElement("button");
       botao.type = "button";
       botao.classList.add("btn-horario");
       botao.innerText = hora;
 
-      // Calcula se o horário já passou se a data escolhida for hoje
+      // Pega hora e minuto do botão (ex: "08:30" -> h=8, m=30)
       const [h, m] = hora.split(":").map(Number);
-      const horarioJaPassou = (dataEscolhida === hojeStr) && (h < horaAtual || (h === horaAtual && m <= minutoAtual));
+      
+      // Se for hoje, confere se o horário já ficou para trás
+      const horarioJaPassou = ehHoje && (h < horaAtual || (h === horaAtual && m <= minutoAtual));
 
       if (ocupados.includes(hora)) {
-        // Bloqueado pelo MongoDB (outro cliente já reservou)
+        // Bloqueado pelo banco (outro cliente agendou)
         botao.disabled = true;
         botao.title = "Horário já reservado por outro cliente";
       } else if (horarioJaPassou) {
-        // Bloqueado pelo Relógio (já passou da hora hoje)
+        // Bloqueado pelo relógio (já passou da hora hoje)
         botao.disabled = true;
         botao.title = "Este horário já passou hoje";
-        botao.classList.add("passado");
+        botao.style.textDecoration = "line-through";
+        botao.style.opacity = "0.35";
+        botao.style.cursor = "not-allowed";
       } else {
-        // Horário disponível para agendar
+        // Horário 100% livre para clicar!
         botao.addEventListener("click", () => {
           document.querySelectorAll(".btn-horario").forEach(b => b.classList.remove("selecionado"));
           botao.classList.add("selecionado");
@@ -140,6 +149,7 @@ dataInput.addEventListener("change", async () => {
 
       gridHorariosContainer.appendChild(botao);
     });
+
   } catch (erro) {
     gridHorariosContainer.innerHTML = "<p class='aviso'>Erro ao verificar horários.</p>";
   }
