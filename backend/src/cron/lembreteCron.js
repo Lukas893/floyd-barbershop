@@ -1,6 +1,6 @@
 import cron from "node-cron";
-import agendamento from "../models/agendamento.js";
 import { enviarMensagemWhatsApp } from "../services/whatsappClient.js";
+import agendamento from "../models/Agendamentos.js";
 
 export function iniciarCronLembretes() {
   // Roda a cada 30 minutos (ou a cada 5 minutos se quiser testar mais rápido: "*/5 * * * *")

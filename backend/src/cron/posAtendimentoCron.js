@@ -1,5 +1,5 @@
 import cron from "node-cron";
-import agendamento from "../models/agendamento.js";
+import agendamento from "../models/Agendamentos.js";
 import { enviarMensagemWhatsApp } from "../services/whatsappClient.js";
 
 export function iniciarCronPosAtendimento() {
