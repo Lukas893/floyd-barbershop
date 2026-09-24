@@ -38,6 +38,10 @@ const agendamentoSchema = new mongoose.Schema(
     lembreteEnviado: {
       type: Boolean,
       default: false
+    },
+    avaliacaoEnviada: {
+      type: Boolean,
+      default: false
     }
   },
   { versionKey: false }
