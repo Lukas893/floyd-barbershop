@@ -591,25 +591,6 @@ input:focus {
   color: #aaa;
   margin-bottom: 6px;
 }
-/* ============================================================
-   OTIMIZAÇÃO MOBILE (CELULAR) & CALENDÁRIO ESCURO
-   ============================================================ */
-
-/* 1. Força o navegador do celular a usar o tema escuro nativo */
-input[type="date"] {
-  color-scheme: dark; /* Faz o seletor do Android/iOS abrir no tema preto */
-  position: relative;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-/* 2. Deixa o ícone do calendário branco e bem visível no celular */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1); /* Inverte o ícone preto para branco puro */
-  cursor: pointer;
-  opacity: 0.8;
-  font-size: 1.1rem;
-}
 
 /* 3. Estilo para os horários que já passaram */
 .btn-horario:disabled.passado {
@@ -650,7 +631,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
    TEMA EXCLUSIVO FLOYD BARBERSHOP PARA O CALENDÁRIO
    ============================================================ */
 
-/* Campo de data: placeholder cinza e ícone de calendário no canto direito */
+/* Campo de data com o ícone de calendário nativo cinza */
+input.flatpickr-input,
 .flatpickr-input {
   background-color: #1a1a1a !important;
   color: #ffffff !important;
@@ -660,15 +642,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   border-radius: 8px !important;
   cursor: pointer !important;
 
-  /* ÍCONE DE CALENDÁRIO EM BASE64 (Blindado para qualquer navegador) */
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOCcgaGVpZ2h0PScxOCcgdmlld0JveD0nMCAwIDI0IDI0JyBmaWxsPSdub25lJyBzdHJva2U9JyM4ODg4ODgnIHN0cm9rZS13aWR0aD0nMicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJz48cmVjdCB4PSczJyB5PSc0JyB3aWR0aD0nMTgnIGhlaWdodD0nMTgnIHJ4PScyJyByeT0nMic+PC9yZWN0PjxsaW5lIHgxPScxNicgeTE9JzInIHgyPScxNicgeTI9JzYnPjwvbGluZT48bGluZSB4MT0nOCcgeTE9JzInIHgyPSc4JyB5Mj0nNic+PC9saW5lPjxsaW5lIHgxPSczJyB5MT0nMTAnIHgyPScyMScgeTI9JzEwJz48L2xpbmU+PC9zdmc+") !important;
+  /* Ícone de calendário limpo e 100% visível */
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23888888%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2718%27%20rx%3D%272%27/%3E%3Cline%20x1%3D%2716%27%20y1%3D%272%27%20x2%3D%2716%27%20y2%3D%276%27/%3E%3Cline%20x1%3D%278%27%20y1%3D%272%27%20x2%3D%278%27%20y2%3D%276%27/%3E%3Cline%20x1%3D%273%27%20y1%3D%2710%27%20x2%3D%2721%27%20y2%3D%2710%27/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 16px center !important;
   background-size: 20px 20px !important;
 }
 
 .flatpickr-input::placeholder {
-  color: #888888 !important; /* Exibe dd/mm/aaaa nítido */
+  color: #888888 !important;
   opacity: 1 !important;
 }
 
