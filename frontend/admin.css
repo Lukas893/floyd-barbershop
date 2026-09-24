@@ -404,3 +404,25 @@
 
 .btn-excluir-servico:hover { background: #c0392b; }
 
+/* Botão de Exportar Relatório no Topo do Admin */
+.btn-exportar-admin {
+  background: #181818;
+  color: #ffffff;
+  border: 1px solid #383838;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-exportar-admin:hover {
+  background: #252525;
+  border-color: #e50914; /* Brilho vermelho Floyd no hover */
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(229, 9, 20, 0.25);
+}
