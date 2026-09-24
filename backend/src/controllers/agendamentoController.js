@@ -37,7 +37,7 @@ class AgendamentoController{
               detalhePessoas,
               detalhesPessoas          
             } = req.body;
-            
+
       // --- VALIDAÇÃO DO NÚMERO ---
       let numLimpo = String(clienteTelefone || "").replace(/\D/g, "");
       if (!numLimpo.startsWith("55")) numLimpo = "55" + numLimpo;
@@ -98,6 +98,8 @@ class AgendamentoController{
         detalhesPessoas: listaPessoas
       }).catch(err => console.error("Erro no envio do e-mail: ", err.message));
 
+      const linkGoogle = gerarLinkGoogleCalendar(data, horario, clienteNome);
+
       notificarClienteWhatsApp({
         idAgendamento: novoAgendamento._id,
         clienteNome,
@@ -106,7 +108,8 @@ class AgendamentoController{
         horario,
         servicos: servicosCadastrados,
         valorTotal: valorTotalReal,
-        detalhesPessoas: listaPessoas
+        detalhesPessoas: listaPessoas,
+        linkGoogleCalendar: linkGoogle
       }).catch(err => console.error("Erro no whatsApp do cliente: ", err.message));
 
       notificarBarbeiroWhatsApp({
@@ -309,9 +312,6 @@ class AgendamentoController{
         res.status(500).send("Erro interno ao processar cancelamento.");
       }
     };
-
-    
-
 }
 
 export default AgendamentoController;

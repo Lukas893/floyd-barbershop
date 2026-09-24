@@ -26,7 +26,7 @@ function formatarTextoPessoas(detalhesPessoas, servicosCadastrados) {
 }
 
 //  Mensagem automática para o CLIENTE
-export async function notificarClienteWhatsApp({ idAgendamento, clienteNome, clienteTelefone, data, horario, valorTotal, detalhesPessoas, servicos, servicosCadastrados}) {
+export async function notificarClienteWhatsApp({ idAgendamento, clienteNome, clienteTelefone, data, horario, valorTotal, detalhesPessoas, servicos, servicosCadastrados, linkGoogleCalendar}) {
   const listaServicos = servicosCadastrados || servicos || [];
   const totalFormatado = Number(valorTotal || 0).toFixed(2);
   const qtdPessoas = detalhesPessoas?.length || 1;
@@ -49,6 +49,9 @@ export async function notificarClienteWhatsApp({ idAgendamento, clienteNome, cli
 
   ⏳ *Status:* AGUARDANDO APROVAÇÃO DO BARBEIRO
   O Floyd já foi notificado. Assim que ele confirmar seu horário na agenda, você receberá a aprovação aqui!
+
+  🗓️ *Adicionar ao Google Agenda:*
+    ${linkGoogleCalendar}
 
   ⚠️ *Precisa cancelar o pedido?*
   Acesse: ${linkCancelar}`;;
