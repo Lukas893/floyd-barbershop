@@ -36,7 +36,7 @@ flatpickr(dataInput, {
   altFormat: "d/m/Y",      // O que o cliente vê: dd/mm/aaaa
   minDate: "today",        // Bloqueia dias do passado
   disableMobile: true,     // 🔥 O SEGREDO: Obriga o celular a usar o Flatpickr escuro
-  placeholder: "Selecione a data...", // Texto visível quando o campo estiver vazio
+  placeholder: "Selecione a data (dd/mm/aaaa)",
 
   onChange: function(selectedDates, dateStr) {
     dataInput.value = dateStr;

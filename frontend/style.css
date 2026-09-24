@@ -672,9 +672,13 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: not-allowed !important;
 }
 
-/* Deixa o input com o dd/mm/aaaa visível e cursor de clique no celular e PC */
+/* Garante que o texto de exemplo e a data fiquem brancos/claros */
 .flatpickr-input {
-  cursor: pointer !important;
-  background-color: #1a1a1a !important;
   color: #ffffff !important;
+  font-weight: 500 !important;
+  padding-left: 15px !important;
+}
+
+.flatpickr-input::placeholder {
+  color: #888888 !important; /* Mostra "Selecione a data (dd/mm/aaaa)" em cinza claro */
 }
