@@ -26,17 +26,23 @@ const mensagemStatus = document.getElementById("mensagem-status");
 const telefoneInput = document.getElementById("telefone");
 aplicarMascaraTelefone(telefoneInput);
 
-// -------------------------------------------------------------
-// BLOQUEAR DATAS PASSADAS NO CALENDÁRIO (COLE AQUI!)
-// -------------------------------------------------------------
+// --------------------------------------------------
+// CONFIGURAÇÃO DO CALENDÁRIO FLATPICKR (COM DOMINGOS LIBERADOS)
+// --------------------------------------------------
+flatpickr(dataInput, {
+  locale: "pt",
+  dateFormat: "Y-m-d",     // Formato que a API entende (YYYY-MM-DD)
+  altInput: true,          // Cria o visual elegante
+  altFormat: "d/m/Y",      // O que o cliente vê: dd/mm/aaaa
+  minDate: "today",        // Bloqueia apenas dias do passado
 
-const hoje = new Date();
-const ano = hoje.getFullYear();
-const mes = String(hoje.getMonth() + 1).padStart(2, "0");
-const dia = String(hoje.getDate()).padStart(2, "0");
-const dataHoje = `${ano}-${mes}-${dia}`;
-
-dataInput.min = dataHoje;
+  onChange: function(selectedDates, dateStr) {
+    // Atualiza o input e dispara o evento 'change'
+    // (Isso já aciona o aviso de 20% de domingo e busca os horários)
+    dataInput.value = dateStr;
+    dataInput.dispatchEvent(new Event("change"));
+  }
+});
 
 // -------------------------------------------------------------
 // 1. CARREGAR OS SERVIÇOS DA API AO ABRIR O SITE

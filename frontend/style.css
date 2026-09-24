@@ -646,3 +646,35 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     font-size: 1rem;
   }
 }
+/* Customização do Calendário Floyd Barbershop */
+.flatpickr-calendar {
+  background: #181818 !important;
+  border: 1px solid #333 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7) !important;
+}
+
+.flatpickr-day.selected, 
+.flatpickr-day.startRange, 
+.flatpickr-day.endRange {
+  background: #e50914 !important; /* Vermelho Floyd */
+  border-color: #e50914 !important;
+  color: #fff !important;
+  font-weight: bold;
+}
+
+.flatpickr-day:hover {
+  background: #2a2a2a !important;
+}
+
+.flatpickr-day.flatpickr-disabled, 
+.flatpickr-day.flatpickr-disabled:hover {
+  color: #444 !important; /* Dias passados e domingos apagados */
+  cursor: not-allowed !important;
+}
+
+/* Deixa o input com o dd/mm/aaaa visível e cursor de clique no celular e PC */
+.flatpickr-input {
+  cursor: pointer !important;
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+}
