@@ -11,14 +11,14 @@ function converterParaTimestamp(dataStr, horarioStr = "00:00") {
   return new Date(Number(ano), Number(mes) - 1, Number(dia), h || 0, m || 0).getTime();
 }
 
-// Gera a planilha com linhas e colunas reais no estilo da Floyd Barbershop
+// Gera o Relatório Oficial em PDF
 function exportarParaCSV(listaAgendamentos) {
   if (!listaAgendamentos || listaAgendamentos.length === 0) {
-    alert("Nenhum agendamento encontrado para exportar.");
+    alert("Nenhum agendamento encontrado para gerar o PDF.");
     return;
   }
 
-  // Ordena cronologicamente por dia e horário
+  // Ordena cronologicamente
   const ordenados = [...listaAgendamentos].sort((a, b) => {
     return converterParaTimestamp(a.data, a.horario) - converterParaTimestamp(b.data, b.horario);
   });
@@ -26,41 +26,13 @@ function exportarParaCSV(listaAgendamentos) {
   let faturamentoTotal = 0;
   let totalCortesValidos = 0;
 
-  // Monta tabela formatada com visual para o Excel
-  let html = `
-    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-    <head>
-      <meta charset="utf-8">
-      <style>
-        table { border-collapse: collapse; width: 100%; font-family: Segoe UI, Arial, sans-serif; font-size: 11pt; }
-        th { background-color: #121212; color: #e50914; font-weight: bold; border: 1px solid #333333; padding: 12px 10px; text-align: center; }
-        td { border: 1px solid #cccccc; padding: 10px; vertical-align: middle; }
-        .zebrado { background-color: #f7f7f7; }
-        .centro { text-align: center; }
-        .direita { text-align: right; font-weight: bold; }
-        .status-confirmado { color: #2e7d32; font-weight: bold; }
-        .status-cancelado { color: #c62828; font-weight: bold; }
-        .status-concluido { color: #1565c0; font-weight: bold; }
-        .total-linha { background-color: #121212; color: #ffffff; font-weight: bold; font-size: 12pt; border: 2px solid #000000; }
-        .total-valor { color: #00e676; font-size: 13pt; text-align: right; font-weight: bold; }
-      </style>
-    </head>
-    <body>
-      <h2 style="color: #121212; margin-bottom: 15px;">FLOYD BARBERSHOP - RELATÓRIO DE AGENDAMENTOS E FATURAMENTO</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>DATA</th>
-            <th>HORÁRIO</th>
-            <th>NOME DO CLIENTE</th>
-            <th>TELEFONE / WHATSAPP</th>
-            <th>SERVIÇOS REALIZADOS</th>
-            <th>STATUS</th>
-            <th>VALOR</th>
-          </tr>
-        </thead>
-        <tbody>
-  `;
+  // Cria um elemento invisível para renderizar o layout do PDF
+  const containerPDF = document.createElement("div");
+  containerPDF.style.padding = "20px";
+  containerPDF.style.fontFamily = "Arial, sans-serif";
+  containerPDF.style.color = "#111";
+
+  let tabelaLinhas = "";
 
   ordenados.forEach((item, index) => {
     const servicosNomes = Array.isArray(item.servicos) 
@@ -79,43 +51,72 @@ function exportarParaCSV(listaAgendamentos) {
       totalCortesValidos++;
     }
 
-    const classeLinha = index % 2 === 0 ? "zebrado" : "";
-    const classeStatus = item.status ? `status-${item.status.toLowerCase()}` : "";
+    const fundoLinha = index % 2 === 0 ? "#f9f9f9" : "#ffffff";
+    const corStatus = item.status === "cancelado" ? "#c62828" : (item.status === "concluido" ? "#1565c0" : "#2e7d32");
 
-    html += `
-      <tr class="${classeLinha}">
-        <td class="centro">${item.data || "-"}</td>
-        <td class="centro">${item.horario || "-"}</td>
-        <td><strong>${item.clienteNome || "-"}</strong></td>
-        <td class="centro">${item.clienteTelefone || "-"}</td>
-        <td>${servicosNomes}</td>
-        <td class="centro ${classeStatus}">${item.status ? item.status.toUpperCase() : "-"}</td>
-        <td class="direita">R$ ${valorItem.toFixed(2).replace(".", ",")}</td>
+    tabelaLinhas += `
+      <tr style="background-color: ${fundoLinha}; border-bottom: 1px solid #ddd;">
+        <td style="padding: 8px; text-align: center; font-size: 11px;">${item.data || "-"}</td>
+        <td style="padding: 8px; text-align: center; font-size: 11px; font-weight: bold;">${item.horario || "-"}</td>
+        <td style="padding: 8px; font-size: 12px;"><strong>${item.clienteNome || "-"}</strong></td>
+        <td style="padding: 8px; text-align: center; font-size: 11px;">${item.clienteTelefone || "-"}</td>
+        <td style="padding: 8px; font-size: 11px;">${servicosNomes}</td>
+        <td style="padding: 8px; text-align: center; font-weight: bold; color: ${corStatus}; font-size: 11px;">${item.status ? item.status.toUpperCase() : "-"}</td>
+        <td style="padding: 8px; text-align: right; font-weight: bold; font-size: 12px;">R$ ${valorItem.toFixed(2).replace(".", ",")}</td>
       </tr>
     `;
   });
 
-  html += `
-        </tbody>
-        <tfoot>
-          <tr class="total-linha">
-            <td colspan="5" style="text-align: right; padding: 12px;">TOTAL FATURADO (${totalCortesValidos} CORTES):</td>
-            <td class="centro" style="color: #00e676;">${totalCortesValidos} ATENDIMENTOS</td>
-            <td class="total-valor">R$ ${faturamentoTotal.toFixed(2).replace(".", ",")}</td>
-          </tr>
-        </tfoot>
-      </table>
-    </body>
-    </html>
+  // Monta o cabeçalho e rodapé do documento PDF
+  containerPDF.innerHTML = `
+    <div style="border-bottom: 2px solid #e50914; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 style="color: #121212; margin: 0; font-size: 22px;">FLOYD BARBERSHOP</h1>
+        <p style="color: #666; margin: 4px 0 0 0; font-size: 12px;">Relatório Oficial de Agendamentos e Faturamento</p>
+      </div>
+      <div style="text-align: right; font-size: 11px; color: #777;">
+        Gerado em: ${new Date().toLocaleDateString("pt-BR")} às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+      </div>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
+      <thead>
+        <tr style="background-color: #121212; color: #ffffff;">
+          <th style="padding: 10px 8px; font-size: 11px; text-align: center; color: #e50914;">DATA</th>
+          <th style="padding: 10px 8px; font-size: 11px; text-align: center; color: #e50914;">HORÁRIO</th>
+          <th style="padding: 10px 8px; font-size: 11px; text-align: left; color: #e50914;">CLIENTE</th>
+          <th style="padding: 10px 8px; font-size: 11px; text-align: center; color: #e50914;">TELEFONE</th>
+          <th style="padding: 10px 8px; font-size: 11px; text-align: left; color: #e50914;">SERVIÇOS</th>
+          <th style="padding: 10px 8px; font-size: 11px; text-align: center; color: #e50914;">STATUS</th>
+          <th style="padding: 10px 8px; font-size: 11px; text-align: right; color: #e50914;">VALOR</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${tabelaLinhas}
+      </tbody>
+    </table>
+
+    <div style="background-color: #121212; color: #ffffff; padding: 15px 20px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <span style="font-size: 12px; color: #aaa;">ATENDIMENTOS VÁLIDOS:</span>
+        <strong style="font-size: 14px; margin-left: 5px;">${totalCortesValidos} cortes</strong>
+      </div>
+      <div>
+        <span style="font-size: 12px; color: #aaa;">FATURAMENTO TOTAL:</span>
+        <strong style="color: #00e676; font-size: 18px; margin-left: 8px;">R$ ${faturamentoTotal.toFixed(2).replace(".", ",")}</strong>
+      </div>
+    </div>
   `;
 
-  // Baixa como arquivo Excel nativo (.xls) com tabela real
-  const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.setAttribute("href", url);
-  link.setAttribute("download", `relatorio_floyd_${new Date().toISOString().slice(0, 10)}.xls`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  // Configuração do gerador de PDF
+  const opt = {
+    margin: 10,
+    filename: `relatorio_floyd_${new Date().toISOString().slice(0, 10)}.pdf`,
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
+  };
+
+  // Dispara a geração e o download direto do .PDF
+  html2pdf().set(opt).from(containerPDF).save();
 }

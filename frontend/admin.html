@@ -56,12 +56,12 @@
       </button>
       
       <!-- Botão de Bloquear Admin-->
-      <button type="button" id="btnSairAdmin" class="btn-secundario" style="margin-top: 10px;">
+      <button type="button" id="btnSairAdmin" class="btn-secundario" style="margin-top: 10px; margin-right: 8px;">
         🔒 Bloquear Painel
         </button>
 
-      <button type="button" id="btnExportarCSV" class="btn-exportar-admin">
-        📊 Baixar Relatório Excel (.CSV)
+      <button type="button" id="btnExportarCSV" class="btn-exportar-admin" style="margin-top: 10px;">
+        📄 Baixar Relatório (PDF)
       </button>
     </div>
   </header>
@@ -232,6 +232,7 @@
     </div>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="relatorios.js"></script>
   <script src="admin.js"></script>
 </body>
