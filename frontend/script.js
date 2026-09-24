@@ -31,14 +31,14 @@ aplicarMascaraTelefone(telefoneInput);
 // --------------------------------------------------
 flatpickr(dataInput, {
   locale: "pt",
-  dateFormat: "Y-m-d",     // Formato que a API entende (YYYY-MM-DD)
-  altInput: true,          // Cria o visual elegante
+  dateFormat: "Y-m-d",     // Formato interno para a API (YYYY-MM-DD)
+  altInput: true,          // Cria o campo visual
   altFormat: "d/m/Y",      // O que o cliente vê: dd/mm/aaaa
-  minDate: "today",        // Bloqueia apenas dias do passado
+  minDate: "today",        // Bloqueia dias do passado
+  disableMobile: true,     // 🔥 O SEGREDO: Obriga o celular a usar o Flatpickr escuro
+  placeholder: "Selecione a data...", // Texto visível quando o campo estiver vazio
 
   onChange: function(selectedDates, dateStr) {
-    // Atualiza o input e dispara o evento 'change'
-    // (Isso já aciona o aviso de 20% de domingo e busca os horários)
     dataInput.value = dateStr;
     dataInput.dispatchEvent(new Event("change"));
   }
