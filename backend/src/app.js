@@ -6,15 +6,24 @@ import compression from "compression"; // 1. Import padrão ES Modules
 import { obterQrCodeAtual } from "./services/whatsappClient.js";
 import agendamentoRoutes from "./routes/agendamentoRoutes.js";
 import servicoRoutes from "./routes/servicoRoutes.js";
+import rateLimit from "express-rate-limit"
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Cria o limitador: máximo de 100 requisições a cada 15 minutos por IP
+const limitador = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { erro: "Muitas requisições vindas deste dispositivo. Tente novamente em alguns minutos." }
+});
+
+app.use(limitador);
+
 // Ativa compressão Gzip para todas as respostas
 app.use(compression());
-
 app.use(cors());
 app.use(express.json());
 

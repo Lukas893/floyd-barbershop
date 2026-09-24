@@ -2,6 +2,7 @@ import agendamento from "../models/Agendamentos.js";
 import servico from "../models/Servicos.js";
 import { enviarEmailConfirmacao } from "../services/emailService.js";
 import { notificarClienteWhatsApp, notificarBarbeiroWhatsApp, notificarCancelamentoWhatsApp, notificarAprovacaoWhatsApp } from "../services/whatsappService.js";
+import { gerarLinkGoogleCalendar } from "../utils/googleCalendarHelper.js";
 
 class AgendamentoController{
     // Listar todos os agendamentos com dados completos do serviço
@@ -36,6 +37,14 @@ class AgendamentoController{
               detalhePessoas,
               detalhesPessoas          
             } = req.body;
+            
+      // --- VALIDAÇÃO DO NÚMERO ---
+      let numLimpo = String(clienteTelefone || "").replace(/\D/g, "");
+      if (!numLimpo.startsWith("55")) numLimpo = "55" + numLimpo;
+
+      if (numLimpo.length < 12) {
+        return res.status(400).json({ erro: "Número de telefone inválido. Informe DDD + Número completo." });
+      }
 
         const listaPessoas = detalhePessoas || detalhesPessoas || [];
 
@@ -250,7 +259,7 @@ class AgendamentoController{
       try {
         const { id } = req.params;
         const item = await agendamento.findById(id);
-      
+
         if (!item) {
           return res.status(404).send(`
             <body style="background:#121212; color:#fff; font-family:sans-serif; text-align:center; padding:50px;">
@@ -259,7 +268,7 @@ class AgendamentoController{
             </body>
           `);
         }
-      
+
         if (item.status === "cancelado") {
           return res.send(`
             <body style="background:#121212; color:#fff; font-family:sans-serif; text-align:center; padding:50px;">
@@ -268,11 +277,11 @@ class AgendamentoController{
             </body>
           `);
         }
-      
+
         // Altera o status para cancelado (libera a vaga no site)
         item.status = "cancelado";
         await item.save();
-      
+
         return res.send(`
           <!DOCTYPE html>
           <html lang="pt-BR">
@@ -300,7 +309,9 @@ class AgendamentoController{
         res.status(500).send("Erro interno ao processar cancelamento.");
       }
     };
-  
+
+    
+
 }
 
 export default AgendamentoController;

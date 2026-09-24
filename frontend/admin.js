@@ -718,6 +718,15 @@ if (btnFecharGestao) {
     if (modalGestao) modalGestao.style.display = "none";
   });
 }
+// ----------------------------------------------------
+// EXPORTAÇÃO DOS AGENDAMENTOS PARA EXCEL (.CSV)
+// ----------------------------------------------------
+const btnExportar = document.getElementById("btnExportarCSV");
+if (btnExportar) {
+  btnExportar.addEventListener("click", () => {
+    exportarParaCSV(todosAgendamentos);
+  });
+}
 
 // Em vez de chamar carregarPainel() solto na última linha, chamamos:
 verificarAutenticacao();

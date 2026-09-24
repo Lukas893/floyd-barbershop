@@ -2,8 +2,9 @@ import "dotenv/config";
 import app from "./src/app.js";
 import conectarDataBase from "./src/dbConnect.js";
 import { iniciarWhatsApp } from "./src/services/whatsappClient.js";
-import { iniciarCronLembretes } from "./src/cron/lembreteCron.js"; // 1. Importa a rotina
+import { iniciarCronLembretes } from "./src/cron/lembreteCron.js"; 
 import { iniciarCronPosAtendimento } from "./src/cron/posAtendimentoCron.js";
+import { iniciarCronRecuperacaoClientes } from "./src/cron/recuperacaoClientesCron.js";
 
 const PORT = process.env.PORT || 3000;
 
@@ -19,6 +20,7 @@ try {
   iniciarWhatsApp();
   iniciarCronLembretes(); // 2. Inicia o monitoramento de lembretes a cada 30 min
   iniciarCronPosAtendimento();
+  iniciarCronRecuperacaoClientes();
 
   app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}`);
