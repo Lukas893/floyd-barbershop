@@ -245,6 +245,62 @@ class AgendamentoController{
         res.status(500).json({ mensagem: "Erro ao processar login." });
     }
   }
+  // Método para cancelamento direto pelo link do WhatsApp
+    static cancelarPorLink = async (req, res) => {
+      try {
+        const { id } = req.params;
+        const item = await agendamento.findById(id);
+      
+        if (!item) {
+          return res.status(404).send(`
+            <body style="background:#121212; color:#fff; font-family:sans-serif; text-align:center; padding:50px;">
+              <h2 style="color:#e50914;">Agendamento não encontrado</h2>
+              <p>Não encontramos nenhum agendamento com esse código.</p>
+            </body>
+          `);
+        }
+      
+        if (item.status === "cancelado") {
+          return res.send(`
+            <body style="background:#121212; color:#fff; font-family:sans-serif; text-align:center; padding:50px;">
+              <h2 style="color:#e50914;">Horário já cancelado</h2>
+              <p>Este agendamento já havia sido cancelado anteriormente.</p>
+            </body>
+          `);
+        }
+      
+        // Altera o status para cancelado (libera a vaga no site)
+        item.status = "cancelado";
+        await item.save();
+      
+        return res.send(`
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Agendamento Cancelado - Floyd Barbershop</title>
+          </head>
+          <body style="background:#121212; color:#ffffff; font-family:Arial, sans-serif; text-align:center; padding:40px 20px;">
+            <div style="max-width:450px; margin:auto; background:#1c1c1c; padding:30px; border-radius:12px; border:1px solid #333; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+              <h1 style="color:#e50914; margin-bottom:10px;">Floyd Barbershop</h1>
+              <h3 style="color:#4BB543; margin-top:0;">✓ Cancelamento Confirmado</h3>
+              <p style="color:#ccc; font-size:1.05rem; line-height:1.5;">
+                Olá, <strong>${item.clienteNome}</strong>. Seu agendamento para o dia <strong>${item.data}</strong> às <strong>${item.horario}</strong> foi cancelado e o horário foi liberado.
+              </p>
+              <p style="color:#888; font-size:0.9rem; margin-top:20px;">
+                Agradecemos por avisar com antecedência! Quando quiser remarcar, acesse nosso site.
+              </p>
+            </div>
+          </body>
+          </html>
+        `);
+      } catch (erro) {
+        console.error("Erro ao cancelar agendamento por link:", erro);
+        res.status(500).send("Erro interno ao processar cancelamento.");
+      }
+    };
+  
 }
 
 export default AgendamentoController;

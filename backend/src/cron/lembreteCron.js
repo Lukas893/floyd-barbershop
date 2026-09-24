@@ -43,7 +43,11 @@ export function iniciarCronLembretes() {
         // Janela de disparo: entre 1h30 e 2h05 antes (90 a 125 minutos)
         if (diferencaMinutos >= 90 && diferencaMinutos <= 125) {
           const primeiroNome = item.clienteNome ? item.clienteNome.split(" ")[0] : "Cliente";
-          const mensagem = `Fala, ${primeiroNome}! ✂️ Passando para lembrar do seu horário hoje às ${item.horario} na Floyd Barbershop. Te esperamos daqui a pouco!`;
+         // URL da Floyd Barbershop no Render
+          const URL_BASE = process.env.APP_URL || "https://floyd-barbershop.onrender.com";
+          const linkCancelamento = `${URL_BASE}/agendamentos/cancelar/${item._id}`;
+
+          const mensagem = `Fala, ${primeiroNome}! ✂️ Passando para lembrar do seu horário hoje às ${item.horario} na Floyd Barbershop. Te esperamos daqui a pouco!\n\nCaso tenha algum imprevisto e precise cancelar para liberar a vaga, basta clicar no link abaixo:\n${linkCancelamento}`;
 
           console.log(`📲 Disparando WhatsApp para ${primeiroNome} (${item.clienteTelefone})...`);
 
