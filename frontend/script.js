@@ -27,7 +27,7 @@ const telefoneInput = document.getElementById("telefone");
 aplicarMascaraTelefone(telefoneInput);
 
 // --------------------------------------------------
-// CONFIGURAÇÃO DO CALENDÁRIO FLATPICKR (COM DOMINGOS LIBERADOS)
+// CONFIGURAÇÃO DO CALENDÁRIO FLATPICKR COM ÍCONE NATIVO
 // --------------------------------------------------
 flatpickr(dataInput, {
   locale: "pt",
@@ -37,11 +37,20 @@ flatpickr(dataInput, {
   minDate: "today",
   disableMobile: true,
   placeholder: "dd/mm/aaaa",
+
   onReady: function(selectedDates, dateStr, instance) {
     if (instance.altInput) {
       instance.altInput.placeholder = "dd/mm/aaaa";
+      
+      // Aplica o ícone de calendário cinza direto no elemento via JS (fura qualquer cache de CSS)
+      instance.altInput.style.setProperty("background-image", "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E\")", "important");
+      instance.altInput.style.setProperty("background-repeat", "no-repeat", "important");
+      instance.altInput.style.setProperty("background-position", "calc(100% - 15px) center", "important");
+      instance.altInput.style.setProperty("background-size", "18px 18px", "important");
+      instance.altInput.style.setProperty("padding-right", "45px", "important");
     }
   },
+
   onChange: function(selectedDates, dateStr) {
     dataInput.value = dateStr;
     dataInput.dispatchEvent(new Event("change"));
