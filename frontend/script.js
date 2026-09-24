@@ -31,19 +31,22 @@ aplicarMascaraTelefone(telefoneInput);
 // --------------------------------------------------
 flatpickr(dataInput, {
   locale: "pt",
-  dateFormat: "Y-m-d",     // Formato interno para a API (YYYY-MM-DD)
-  altInput: true,          // Cria o campo visual
-  altFormat: "d/m/Y",      // O que o cliente vê: dd/mm/aaaa
-  minDate: "today",        // Bloqueia dias do passado
-  disableMobile: true,     // 🔥 O SEGREDO: Obriga o celular a usar o Flatpickr escuro
-  placeholder: "Selecione a data (dd/mm/aaaa)",
-
+  dateFormat: "Y-m-d",
+  altInput: true,
+  altFormat: "d/m/Y",
+  minDate: "today",
+  disableMobile: true,
+  placeholder: "dd/mm/aaaa",
+  onReady: function(selectedDates, dateStr, instance) {
+    if (instance.altInput) {
+      instance.altInput.placeholder = "dd/mm/aaaa";
+    }
+  },
   onChange: function(selectedDates, dateStr) {
     dataInput.value = dateStr;
     dataInput.dispatchEvent(new Event("change"));
   }
 });
-
 // -------------------------------------------------------------
 // 1. CARREGAR OS SERVIÇOS DA API AO ABRIR O SITE
 // -------------------------------------------------------------
