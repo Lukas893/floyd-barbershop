@@ -2,6 +2,42 @@ const API_URL = window.location.origin;
 
 let todosAgendamentos = [];
 let statusFiltroAtual = "todos";
+let totalAgendamentosAnterior = null;
+
+// ========================================================
+// SOM DE NOTIFICAÇÃO (Web Audio API nativa - Sem arquivos externos)
+// ========================================================
+function tocarSomNotificacao() {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    // Primeiro tom (880 Hz)
+    const osc1 = audioCtx.createOscillator();
+    const gain1 = audioCtx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(880, audioCtx.currentTime);
+    gain1.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+    osc1.connect(gain1);
+    gain1.connect(audioCtx.destination);
+    osc1.start();
+    osc1.stop(audioCtx.currentTime + 0.3);
+
+    // Segundo tom harmônico (1320 Hz)
+    const osc2 = audioCtx.createOscillator();
+    const gain2 = audioCtx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(1320, audioCtx.currentTime + 0.12);
+    gain2.gain.setValueAtTime(0.15, audioCtx.currentTime + 0.12);
+    gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+    osc2.connect(gain2);
+    gain2.connect(audioCtx.destination);
+    osc2.start(audioCtx.currentTime + 0.12);
+    osc2.stop(audioCtx.currentTime + 0.45);
+  } catch (e) {
+    console.log("Audio indisponivel antes do primeiro clique do usuario");
+  }
+}
 
 // ========================================================
 // CONTROLE DE ACESSO COM SENHA (ADMIN)
@@ -13,20 +49,19 @@ const inputSenha = document.getElementById("senhaAdmin");
 const erroLogin = document.getElementById("erroLogin");
 const btnSair = document.getElementById("btnSairAdmin");
 
-// 1. Verifica se o Floyd já se autenticou nesta sessão do navegador
 function verificarAutenticacao() {
   const autorizado = sessionStorage.getItem("floyd_admin_auth");
   const painelHeader = document.getElementById("painelHeader");
   const painelConteudo = document.getElementById("painelConteudo");
 
   if (autorizado === "true") {
-    // Se já está logado, esconde o modal de senha e carrega os dados
     if (modalLogin) modalLogin.style.display = "none";
     if (painelHeader) painelHeader.style.display = "block";
     if (painelConteudo) painelConteudo.style.display = "block";
-    carregarPainel();  
+    carregarPainel();
+    // Auto-atualização periódica a cada 30 segundos com alerta sonoro
+    setInterval(carregarPainelSilencioso, 30000);
   } else {
-    // Se não está logado, mostra APENAS a tela de senha e ESCONDE o painel
     if (modalLogin) modalLogin.style.display = "flex";
     if (painelHeader) painelHeader.style.display = "none";
     if (painelConteudo) painelConteudo.style.display = "none";
@@ -34,7 +69,6 @@ function verificarAutenticacao() {
   }
 }
 
-// 2. Quando o Floyd digita a senha e clica em Desbloquear:
 if (formLogin) {
   formLogin.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -43,7 +77,8 @@ if (formLogin) {
     const senha = inputSenha.value.trim();
 
     try {
-      const resposta = await fetch(`${API_URL}/admin/login`, {
+      // Rota camuflada e protegida com Rate Limit
+      const resposta = await fetch(`${API_URL}/floyd-api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ senha })
@@ -52,18 +87,16 @@ if (formLogin) {
       const dados = await resposta.json();
 
       if (resposta.ok) {
-        // Salva a permissão temporária no sessionStorage
         sessionStorage.setItem("floyd_admin_auth", "true");
         modalLogin.style.display = "none";
-        // Libera o cabeçalho e o painel:
         const painelHeader = document.getElementById("painelHeader");
         const painelConteudo = document.getElementById("painelConteudo");
         if (painelHeader) painelHeader.style.display = "block";
         if (painelConteudo) painelConteudo.style.display = "block";
         inputSenha.value = "";
-        carregarPainel(); // Libera o painel com as métricas e clientes!
+        carregarPainel();
       } else {
-        erroLogin.textContent = "❌ " + (dados.mensagem || "Senha incorreta.");
+        erroLogin.textContent = "❌ " + (dados.mensagem || dados.erro || "Senha incorreta.");
         inputSenha.value = "";
         inputSenha.focus();
       }
@@ -73,54 +106,61 @@ if (formLogin) {
   });
 }
 
-// 3. Botão de Bloquear / Sair
 if (btnSair) {
   btnSair.addEventListener("click", () => {
     sessionStorage.removeItem("floyd_admin_auth");
-    window.location.reload(); // Recarrega a página e volta a travar com a senha
+    window.location.reload();
   });
 }
 
-// Elementos da tela
 const listaContainer = document.getElementById("lista-agendamentos");
 const filtroData = document.getElementById("filtroData");
 const btnVerTodos = document.getElementById("btnVerTodos");
 const btnRecarregar = document.getElementById("btnRecarregar");
 
-// Inicialização: define a data de hoje no filtro
 const hoje = new Date().toISOString().split("T")[0];
-filtroData.value = hoje;
+if (filtroData) filtroData.value = hoje;
 
 // 1. CARREGA TODOS OS AGENDAMENTOS DO BACKEND
 async function carregarPainel() {
-  listaContainer.innerHTML = `<p class="loading">Carregando agendamentos...</p>`;
+  if (listaContainer) listaContainer.innerHTML = `<p class="loading">Carregando agendamentos...</p>`;
+  await carregarPainelSilencioso();
+}
 
+async function carregarPainelSilencioso() {
   try {
     const resposta = await fetch(`${API_URL}/agendamentos`);
-    todosAgendamentos = await resposta.json();
+    const novosDados = await resposta.json();
+
+    // Se o número de agendamentos aumentou, toca a notificação sonora!
+    if (totalAgendamentosAnterior !== null && novosDados.length > totalAgendamentosAnterior) {
+      tocarSomNotificacao();
+    }
+    totalAgendamentosAnterior = novosDados.length;
+    todosAgendamentos = novosDados;
 
     atualizarDashboard();
     checarStatusWhatsApp();
     carregarTabelaServicos();
   } catch (erro) {
     console.error("Erro ao carregar agendamentos:", erro);
-    listaContainer.innerHTML = `<p class="aviso">Erro ao conectar com o backend. Verifique se o servidor está rodando.</p>`;
+    if (listaContainer && todosAgendamentos.length === 0) {
+      listaContainer.innerHTML = `<p class="aviso">Erro ao conectar com o backend.</p>`;
+    }
   }
 }
 
 // 2. FILTRA OS DADOS E RENDERIZA NA TELA
 function atualizarDashboard() {
-  const dataSelecionada = filtroData.value; // formato YYYY-MM-DD
+  const dataSelecionada = filtroData ? filtroData.value : "";
   const rotuloFaturamento = document.querySelector(".kpi-card.faturamento .kpi-rotulo");
 
   let filtrados = todosAgendamentos;
 
   if (dataSelecionada) {
-    // Converte a data do filtro para YYYY-MM-DD e DD/MM/YYYY
     const [ano, mes, dia] = dataSelecionada.split("-");
     const dataBR = `${dia}/${mes}/${ano}`;
 
-    // Filtra comparando com os dois formatos:
     filtrados = todosAgendamentos.filter(ag => {
       const dataAg = ag.data?.trim();
       return dataAg === dataSelecionada || dataAg === dataBR;
@@ -130,16 +170,13 @@ function atualizarDashboard() {
       rotuloFaturamento.textContent = `Previsão (${dia}/${mes})`;
     }
   } else {
-    // Se estiver vendo todas as datas:
     if (rotuloFaturamento) {
       rotuloFaturamento.textContent = "Faturamento Total (Geral)";
     }
   }
 
-  // Calcula as métricas apenas dos agendamentos filtrados:
   calcularMetricas(filtrados);
 
-  // Filtra por status das abas (Todos, Pendente, Confirmado, etc.)
   let paraExibir = filtrados;
   if (statusFiltroAtual !== "todos") {
     paraExibir = filtrados.filter(ag => (ag.status || "pendente") === statusFiltroAtual);
@@ -149,7 +186,7 @@ function atualizarDashboard() {
   renderizarGrafico();
 }
 
-// 3. CALCULA MÉTRICAS E CONTADORES DE STATUS
+// 3. CALCULA MÉTRICAS E CONTADORES
 function calcularMetricas(lista) {
   let faturamento = 0;
   let concluidos = 0;
@@ -159,8 +196,6 @@ function calcularMetricas(lista) {
 
   lista.forEach(ag => {
     const status = ag.status || "pendente";
-    
-    // Soma o valor total dos serviços
     const valorTotal = ag.servicos?.reduce((soma, s) => soma + (s.preco || 0), 0) || 0;
 
     if (status !== "cancelado") {
@@ -173,22 +208,33 @@ function calcularMetricas(lista) {
     if (status === "confirmado") confirmados++;
   });
 
-  // Atualiza os números no topo
-  document.getElementById("kpiTotal").textContent = lista.length;
-  document.getElementById("kpiFaturamento").textContent = `R$ ${faturamento.toFixed(2)}`;
-  document.getElementById("kpiConcluidos").textContent = concluidos;
-  document.getElementById("kpiCancelados").textContent = cancelados;
+  const elTotal = document.getElementById("kpiTotal");
+  const elFat = document.getElementById("kpiFaturamento");
+  const elConc = document.getElementById("kpiConcluidos");
+  const elCanc = document.getElementById("kpiCancelados");
 
-  // Atualiza os contadores das abas
-  document.getElementById("cont-todos").textContent = lista.length;
-  document.getElementById("cont-pendente").textContent = pendentes;
-  document.getElementById("cont-confirmado").textContent = confirmados;
-  document.getElementById("cont-concluido").textContent = concluidos;
-  document.getElementById("cont-cancelado").textContent = cancelados;
+  if (elTotal) elTotal.textContent = lista.length;
+  if (elFat) elFat.textContent = `R$ ${faturamento.toFixed(2)}`;
+  if (elConc) elConc.textContent = concluidos;
+  if (elCanc) elCanc.textContent = cancelados;
+
+  const cTodos = document.getElementById("cont-todos");
+  const cPend = document.getElementById("cont-pendente");
+  const cConf = document.getElementById("cont-confirmado");
+  const cConc = document.getElementById("cont-concluido");
+  const cCanc = document.getElementById("cont-cancelado");
+
+  if (cTodos) cTodos.textContent = lista.length;
+  if (cPend) cPend.textContent = pendentes;
+  if (cConf) cConf.textContent = confirmados;
+  if (cConc) cConc.textContent = concluidos;
+  if (cCanc) cCanc.textContent = cancelados;
 }
 
-// 4. DESENHA OS CARDS NA TELA COM HISTÓRICO DO CLIENTE
+// 4. DESENHA OS CARDS NA TELA
 function renderizarCards(agendamentos) {
+  if (!listaContainer) return;
+
   if (agendamentos.length === 0) {
     listaContainer.innerHTML = `<p class="aviso">Nenhum agendamento encontrado para este filtro.</p>`;
     return;
@@ -201,7 +247,6 @@ function renderizarCards(agendamentos) {
     const valorTotal = ag.servicos?.reduce((soma, s) => soma + (s.preco || 0), 0) || 0;
     const nomesServicos = ag.servicos?.map(s => s.nome).join(" + ") || "Serviços da Barbearia";
 
-    // ANALISA O HISTÓRICO DO CLIENTE (CRM)
     const historicoCliente = todosAgendamentos.filter(item => item.clienteTelefone === ag.clienteTelefone);
     const totalVezes = historicoCliente.length;
     const totalCancelados = historicoCliente.filter(item => item.status === "cancelado").length;
@@ -259,16 +304,15 @@ function renderizarCards(agendamentos) {
 
         ${status === "concluido" ? `
           <button onclick="alterarStatus('${ag._id}', 'confirmado')" class="btn-acao reabrir" style="background: #252525; border: 1px solid #555; color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-            ↩️ Desfazer (Voltar p/ Confirmado)
+            ↩️ Desfazer
           </button>
         ` : ""}
 
         ${status === "cancelado" ? `
           <button onclick="alterarStatus('${ag._id}', 'confirmado')" class="btn-acao reabrir" style="background: #252525; border: 1px solid #555; color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-            ↩️ Reativar Horário
+            ↩️ Reativar
           </button>
         ` : ""}
-        
         </div>
       </div>
     `;
@@ -277,7 +321,7 @@ function renderizarCards(agendamentos) {
   });
 }
 
-// 5. ATUALIZA O STATUS DO AGENDAMENTO (PUT /agendamentos/:id)
+// 5. ATUALIZA O STATUS DO AGENDAMENTO
 async function alterarStatus(id, novoStatus) {
   if (!confirm(`Deseja realmente marcar este agendamento como "${novoStatus.toUpperCase()}"?`)) {
     return;
@@ -291,7 +335,6 @@ async function alterarStatus(id, novoStatus) {
     });
 
     if (resposta.ok) {
-      // Atualiza na memória e redesenha a tela instantaneamente
       const item = todosAgendamentos.find(a => a._id === id);
       if (item) item.status = novoStatus;
       atualizarDashboard();
@@ -314,14 +357,16 @@ document.querySelectorAll(".aba-status").forEach(aba => {
   });
 });
 
-filtroData.addEventListener("change", atualizarDashboard);
+if (filtroData) filtroData.addEventListener("change", atualizarDashboard);
 
-btnVerTodos.addEventListener("click", () => {
-  filtroData.value = "";
-  atualizarDashboard();
-});
+if (btnVerTodos) {
+  btnVerTodos.addEventListener("click", () => {
+    if (filtroData) filtroData.value = "";
+    atualizarDashboard();
+  });
+}
 
-btnRecarregar.addEventListener("click", carregarPainel);
+if (btnRecarregar) btnRecarregar.addEventListener("click", carregarPainel);
 
 // ========================================================
 // CONTROLE DO WHATSAPP DENTRO DO PAINEL ADMIN
@@ -331,10 +376,8 @@ const btnStatusWhats = document.getElementById("btnStatusWhatsApp");
 const modalQr = document.getElementById("modalQrWhatsApp");
 const conteudoQr = document.getElementById("conteudoQrModal");
 const btnFecharQr = document.getElementById("btnFecharModalQr");
-
 let intervaloChecagemWhats = null;
 
-// 1. Checa se o WhatsApp já está conectado ou precisa do QR
 async function checarStatusWhatsApp() {
   try {
     const resposta = await fetch(`${API_URL}/admin/whatsapp-status`);
@@ -378,20 +421,17 @@ async function checarStatusWhatsApp() {
   }
 }
 
-// 2. Ao clicar no botão "Conectar WhatsApp" no topo:
 if (btnStatusWhats) {
   btnStatusWhats.addEventListener("click", () => {
     if (modalQr) modalQr.style.display = "flex";
     checarStatusWhatsApp();
 
-    // Fica atualizando a cada 5 segundos enquanto a janela estiver aberta
     if (!intervaloChecagemWhats) {
       intervaloChecagemWhats = setInterval(checarStatusWhatsApp, 5000);
     }
   });
 }
 
-// 3. Ao fechar a janela:
 if (btnFecharQr) {
   btnFecharQr.addEventListener("click", () => {
     if (modalQr) modalQr.style.display = "none";
@@ -407,20 +447,18 @@ if (btnFecharQr) {
 // ========================================================
 
 let instanciaGrafico = null;
-let modoGraficoAtual = "faturamento"; // "faturamento" ou "clientes"
+let modoGraficoAtual = "faturamento";
 
 const btnGrafFaturamento = document.getElementById("btnGraficoFaturamento");
 const btnGrafClientes = document.getElementById("btnGraficoClientes");
 
-// 1. Processa todos os agendamentos e agrupa por dia
 function prepararDadosDoGrafico() {
   const dadosPorData = {};
 
   todosAgendamentos.forEach(ag => {
-    // Não contabiliza agendamentos cancelados no faturamento
     if (ag.status === "cancelado") return;
 
-    const data = ag.data; // Formato DD/MM/AAAA ou YYYY-MM-DD
+    const data = ag.data;
     const valor = ag.servicos?.reduce((soma, s) => soma + (s.preco || 0), 0) || 0;
 
     if (!dadosPorData[data]) {
@@ -431,7 +469,6 @@ function prepararDadosDoGrafico() {
     dadosPorData[data].clientes += (ag.detalhePessoas?.length || ag.detalhesPessoas?.length || 1);
   });
 
-  // Ordena as datas cronologicamente
   const datasOrdenadas = Object.keys(dadosPorData).sort((a, b) => {
     const dA = a.includes("/") ? a.split("/").reverse().join("-") : a;
     const dB = b.includes("/") ? b.split("/").reverse().join("-") : b;
@@ -445,7 +482,6 @@ function prepararDadosDoGrafico() {
   return { labels, valoresFaturamento, valoresClientes };
 }
 
-// 2. Renderiza o gráfico com efeito de gradiente neon
 function renderizarGrafico() {
   const canvas = document.getElementById("graficoAdmin");
   if (!canvas || typeof Chart === "undefined") return;
@@ -453,7 +489,6 @@ function renderizarGrafico() {
   const { labels, valoresFaturamento, valoresClientes } = prepararDadosDoGrafico();
   const ctx = canvas.getContext("2d");
 
-  // Cria o gradiente vermelho estilo crypto (vermelho escuro sumindo para o preto)
   const gradiente = ctx.createLinearGradient(0, 0, 0, 260);
   gradiente.addColorStop(0, "rgba(229, 36, 45, 0.45)");
   gradiente.addColorStop(1, "rgba(229, 36, 45, 0.0)");
@@ -462,7 +497,6 @@ function renderizarGrafico() {
   const dadosExibidos = isFaturamento ? valoresFaturamento : valoresClientes;
   const tituloLegenda = isFaturamento ? "Faturamento (R$)" : "Clientes Atendidos";
 
-  // Se já existia um gráfico desenhado antes, destrói para atualizar com os dados novos
   if (instanciaGrafico) {
     instanciaGrafico.destroy();
   }
@@ -474,11 +508,11 @@ function renderizarGrafico() {
       datasets: [{
         label: tituloLegenda,
         data: dadosExibidos.length > 0 ? dadosExibidos : [0],
-        borderColor: "#e5242d",                     // Linha vermelha Floyd
+        borderColor: "#e5242d",
         borderWidth: 3,
-        backgroundColor: gradiente,                // Área preenchida com gradiente
-        fill: true,                                // Efeito de sombra
-        tension: 0.4,                              // Curva suave da linha estilo crypto
+        backgroundColor: gradiente,
+        fill: true,
+        tension: 0.4,
         pointBackgroundColor: "#fff",
         pointBorderColor: "#e5242d",
         pointBorderWidth: 2,
@@ -526,7 +560,6 @@ function renderizarGrafico() {
   });
 }
 
-// 3. Botões para alternar entre Faturamento e Clientes
 if (btnGrafFaturamento && btnGrafClientes) {
   btnGrafFaturamento.addEventListener("click", () => {
     btnGrafFaturamento.classList.add("ativo");
@@ -542,6 +575,7 @@ if (btnGrafFaturamento && btnGrafClientes) {
     renderizarGrafico();
   });
 }
+
 // ========================================================
 // GESTÃO DE SERVIÇOS E PREÇOS (CRUD)
 // ========================================================
@@ -552,7 +586,6 @@ const btnAbrirModalServico = document.getElementById("btnAbrirModalNovoServico")
 const btnCancelarServico = document.getElementById("btnCancelarNovoServico");
 const formNovoServico = document.getElementById("formNovoServico");
 
-// 1. Busca todos os serviços cadastrados no Atlas e desenha na tela
 async function carregarTabelaServicos() {
   if (!listaGestaoServicos) return;
 
@@ -579,7 +612,6 @@ async function carregarTabelaServicos() {
           </span>
         </div>
 
-        <!-- Campos de Edição Rápida de Preço e Duração -->
         <div class="inputs-edicao-rapida">
           <div style="flex: 1;">
             <label>Preço (R$):</label>
@@ -591,7 +623,6 @@ async function carregarTabelaServicos() {
           </div>
         </div>
 
-        <!-- Botões de Salvar e Excluir -->
         <div class="acoes-servico">
           <button type="button" class="btn-salvar-servico" onclick="salvarAlteracaoServico('${s._id}')">
             💾 Salvar
@@ -611,7 +642,6 @@ async function carregarTabelaServicos() {
   }
 }
 
-// 2. Salva as alterações de preço e duração com 1 clique (PUT /servicos/:id)
 async function salvarAlteracaoServico(id) {
   const inputPreco = document.getElementById(`preco-${id}`);
   const inputDuracao = document.getElementById(`duracao-${id}`);
@@ -628,15 +658,12 @@ async function salvarAlteracaoServico(id) {
     const resposta = await fetch(`${API_URL}/servicos/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        preco: novoPreco,
-        duracao: novaDuracao
-      })
+      body: JSON.stringify({ preco: novoPreco, duracao: novaDuracao })
     });
 
     if (resposta.ok) {
       alert("✅ Serviço atualizado com sucesso!");
-      carregarTabelaServicos(); // Atualiza a tabela
+      carregarTabelaServicos();
     } else {
       alert("Erro ao salvar alterações do serviço.");
     }
@@ -646,7 +673,6 @@ async function salvarAlteracaoServico(id) {
   }
 }
 
-// 3. Cadastra um novo serviço (POST /servicos)
 if (formNovoServico) {
   formNovoServico.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -670,7 +696,7 @@ if (formNovoServico) {
         alert("✂️ Novo serviço cadastrado com sucesso!");
         modalNovoServico.style.display = "none";
         formNovoServico.reset();
-        carregarTabelaServicos(); // Atualiza na hora!
+        carregarTabelaServicos();
       } else {
         alert("Erro ao cadastrar novo serviço.");
       }
@@ -680,7 +706,6 @@ if (formNovoServico) {
   });
 }
 
-// 4. Exclui um serviço (DELETE /servicos/:id)
 async function excluirServico(id, nome) {
   if (!confirm(`Tem certeza que deseja excluir o serviço "${nome}"?`)) {
     return;
@@ -702,7 +727,6 @@ async function excluirServico(id, nome) {
   }
 }
 
-// 5. Controle do Modal de Novo Serviço
 if (btnAbrirModalServico) {
   btnAbrirModalServico.addEventListener("click", () => {
     modalNovoServico.style.display = "flex";
@@ -715,7 +739,6 @@ if (btnCancelarServico) {
   });
 }
 
-// 6. Controle de Abrir e Fechar o Modal de Serviços e Preços
 const btnAbrirGestao = document.getElementById("btnAbrirGestaoServicos");
 const modalGestao = document.getElementById("modalGestaoServicos");
 const btnFecharGestao = document.getElementById("btnFecharGestaoServicos");
@@ -723,7 +746,7 @@ const btnFecharGestao = document.getElementById("btnFecharGestaoServicos");
 if (btnAbrirGestao) {
   btnAbrirGestao.addEventListener("click", () => {
     if (modalGestao) modalGestao.style.display = "flex";
-    carregarTabelaServicos(); // Atualiza a tabela sempre que abrir
+    carregarTabelaServicos();
   });
 }
 
@@ -732,9 +755,7 @@ if (btnFecharGestao) {
     if (modalGestao) modalGestao.style.display = "none";
   });
 }
-// ----------------------------------------------------
-// EXPORTAÇÃO DOS AGENDAMENTOS PARA EXCEL (.CSV)
-// ----------------------------------------------------
+
 const btnExportar = document.getElementById("btnExportarCSV");
 if (btnExportar) {
   btnExportar.addEventListener("click", () => {
@@ -742,5 +763,4 @@ if (btnExportar) {
   });
 }
 
-// Em vez de chamar carregarPainel() solto na última linha, chamamos:
 verificarAutenticacao();

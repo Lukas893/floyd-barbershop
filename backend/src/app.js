@@ -44,6 +44,11 @@ app.get("/admin/whatsapp-status", (req, res) => {
   res.json({ conectado: false, qr: qr });
 });
 
+// Rota privada do Floyd:
+app.get("/floyd-gestao", (req, res) => {
+  res.sendFile(path.resolve(__dirname, "../../frontend/floyd-gestao.html"));
+});
+
 app.use(agendamentoRoutes);
 app.use(servicoRoutes);
 
