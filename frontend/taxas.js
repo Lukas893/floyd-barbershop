@@ -100,7 +100,7 @@ function calcularPrecoFinal(valorBase, dataStr) {
   let valor = Number(valorBase) || 0;
   let dataAlvo = dataStr;
 
-  // Se não passou a data, pega direto do campo da tela
+  // Se não passou data como argumento, busca no campo da tela
   if (!dataAlvo) {
     const campo = document.getElementById("data-agendamento");
     if (campo) dataAlvo = campo.value;
@@ -108,8 +108,14 @@ function calcularPrecoFinal(valorBase, dataStr) {
 
   // Verifica se é domingo ou feriado oficial de Anápolis
   const info = verificarDomingoOuFeriado(dataAlvo);
-  const taxa = info.temTaxa ? 1.20 : 1.0;
+  const temTaxa = info.temTaxa;
+  const taxa = temTaxa ? 1.20 : 1.0;
+  const total = Number((valor * taxa).toFixed(2));
 
-  // Se passou valor, retorna o valor com a taxa aplicada. Se não, retorna o multiplicador
-  return valor > 0 ? Number((valor * taxa).toFixed(2)) : taxa;
+  return {
+    ehDomingo: temTaxa,
+    motivo: info.motivo,
+    valorOriginal: valor,
+    valorTotal: total
+  };
 }
