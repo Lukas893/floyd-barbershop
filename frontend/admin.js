@@ -88,6 +88,7 @@ if (formLogin) {
 
       if (resposta.ok) {
         sessionStorage.setItem("floyd_admin_auth", "true");
+        sessionStorage.setItem("floyd_token", senha);
         modalLogin.style.display = "none";
         const painelHeader = document.getElementById("painelHeader");
         const painelConteudo = document.getElementById("painelConteudo");
@@ -129,7 +130,10 @@ async function carregarPainel() {
 
 async function carregarPainelSilencioso() {
   try {
-    const resposta = await fetch(`${API_URL}/agendamentos`);
+    const token = sessionStorage.getItem("floyd_token") || "";
+    const resposta = await fetch(`${API_URL}/agendamentos`, {
+      headers: { "x-admin-token": token }
+    });
     const novosDados = await resposta.json();
 
     // Se o número de agendamentos aumentou, toca a notificação sonora!
@@ -328,9 +332,13 @@ async function alterarStatus(id, novoStatus) {
   }
 
   try {
+    const token = sessionStorage.getItem("floyd_token") || "";
     const resposta = await fetch(`${API_URL}/agendamentos/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+        "Content-Type": "application/json",
+        "x-admin-token": token // <--- ADICIONE ESTE HEADER
+      },
       body: JSON.stringify({ status: novoStatus })
     });
 
@@ -380,7 +388,7 @@ let intervaloChecagemWhats = null;
 
 async function checarStatusWhatsApp() {
   try {
-    const resposta = await fetch(`${API_URL}/admin/whatsapp-status`);
+    const resposta = await fetch(`${API_URL}/floyd-api/whatsapp-status`);
     const dados = await resposta.json();
 
     if (dados.conectado) {

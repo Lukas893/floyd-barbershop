@@ -2,18 +2,21 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
-import compression from "compression"; // 1. Import padrão ES Modules
+import compression from "compression";
 import { obterQrCodeAtual } from "./services/whatsappClient.js";
 import agendamentoRoutes from "./routes/agendamentoRoutes.js";
 import servicoRoutes from "./routes/servicoRoutes.js";
-import rateLimit from "express-rate-limit"
+import rateLimit from "express-rate-limit";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// Cria o limitador: máximo de 100 requisições a cada 15 minutos por IP
+// 1. OBRIGATÓRIO NO RENDER: identifica os IPs reais atrás do proxy
+app.set("trust proxy", 1);
+
+// 2. Limitador geral de requisições por IP
 const limitador = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
@@ -21,20 +24,26 @@ const limitador = rateLimit({
 });
 
 app.use(limitador);
-
-// Ativa compressão Gzip para todas as respostas
 app.use(compression());
 app.use(cors());
 app.use(express.json());
 
-// Servindo a pasta frontend com Cache de 1 dia para 4G/5G
+// 3. FIM DO CACHE: Garante que celular e clientes sempre recebam a versão mais recente na hora
 app.use(express.static(path.resolve(__dirname, "../../frontend"), {
-  maxAge: "1d",
-  etag: true
+  etag: true,
+  setHeaders: (res, caminho) => {
+    if (caminho.endsWith(".html")) {
+      // HTML nunca é guardado em cache
+      res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    } else {
+      // JS e CSS sempre revalidam com o servidor antes de usar
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    }
+  }
 }));
 
-// Rota para exibir o QR Code em imagem nítida na web
-app.get("/admin/whatsapp-status", (req, res) => {
+// Rota camuflada do status do WhatsApp (sem expor /admin/)
+app.get("/floyd-api/whatsapp-status", (req, res) => {
   const qr = obterQrCodeAtual();
 
   if (!qr) {
