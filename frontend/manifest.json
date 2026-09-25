@@ -1,0 +1,22 @@
+{
+  "name": "Floyd Barbershop",
+  "short_name": "Floyd Barber",
+  "description": "Agendamento online na Floyd Barbershop",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#e50914",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "img/1002130483.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "img/1002130483.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

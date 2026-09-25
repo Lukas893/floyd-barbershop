@@ -17,6 +17,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Cinzel:wght@600;800&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
   <!-- Flatpickr CSS + Tema Dark -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <!-- PWA (Aplicativo no Celular) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#121212">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Floyd Barbershop">
+  <link rel="apple-touch-icon" href="img/1002130483.jpg">
 </head>
 <body>
 
@@ -171,7 +178,7 @@
       🗺️ Como Chegar (Abrir no Google Maps)
     </a>
   </footer>
-  
+
   <!-- BOTÃO FLUTUANTE DE WHATSAPP (CANTO INFERIOR DIREITO) -->
   <a href="https://wa.me/5562994441319?text=Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20agendamento%20na%20Floyd%20Barbershop!" target="_blank" class="btn-whatsapp-flutuante" title="Falar no WhatsApp">
     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -189,5 +196,16 @@
   <script src="pessoas.js"></script>
   <script src="taxas.js"></script>
   <script src="script.js"></script>
+
+  <script>
+  // Registra o PWA se o navegador suportar
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js")
+        .then(() => console.log("PWA Floyd Barbershop pronto para instalação!"))
+        .catch((err) => console.log("Erro no PWA:", err));
+    });
+  }
+</script>
 </body>
 </html>
