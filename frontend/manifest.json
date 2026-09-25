@@ -9,13 +9,13 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "img/icone-app.png",
+      "src": "img/icone-app.jpg",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "img/icone-app.png",
+      "src": "img/icone-app.jpg",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
