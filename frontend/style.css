@@ -722,3 +722,27 @@ span.flatpickr-weekday {
 .flatpickr-day.nextMonthDay {
   visibility: hidden !important;
 }
+/* ============================================================
+   BOTÃO FLUTUANTE DO WHATSAPP (CLIENTE)
+   ============================================================ */
+.btn-whatsapp-flutuante {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background-color: #25D366;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.45);
+  z-index: 9999;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-whatsapp-flutuante:hover {
+  transform: scale(1.12);
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.7);
+}

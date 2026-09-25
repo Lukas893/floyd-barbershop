@@ -247,14 +247,28 @@ function renderizarCards(agendamentos) {
             💬 WhatsApp
           </a>
 
-          ${status === "pendente" ? `
-            <button onclick="alterarStatus('${ag._id}', 'confirmado')" class="btn-acao confirmar">✅ Confirmar</button>
-          ` : ""}
+        ${status === "pendente" ? `
+          <button onclick="alterarStatus('${ag._id}', 'confirmado')" class="btn-acao confirmar">✅ Confirmar</button>
+          <button onclick="alterarStatus('${ag._id}', 'cancelado')" class="btn-acao cancelar">❌ Recusar</button>
+        ` : ""}
 
-          ${status !== "concluido" && status !== "cancelado" ? `
-            <button onclick="alterarStatus('${ag._id}', 'concluido')" class="btn-acao concluir">✂️ Concluir</button>
-            <button onclick="alterarStatus('${ag._id}', 'cancelado')" class="btn-acao cancelar">❌ Cancelar</button>
-          ` : ""}
+        ${status === "confirmado" ? `
+          <button onclick="alterarStatus('${ag._id}', 'concluido')" class="btn-acao concluir">✂️ Concluir</button>
+          <button onclick="alterarStatus('${ag._id}', 'cancelado')" class="btn-acao cancelar">❌ Cancelar</button>
+        ` : ""}
+
+        ${status === "concluido" ? `
+          <button onclick="alterarStatus('${ag._id}', 'confirmado')" class="btn-acao reabrir" style="background: #252525; border: 1px solid #555; color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
+            ↩️ Desfazer (Voltar p/ Confirmado)
+          </button>
+        ` : ""}
+
+        ${status === "cancelado" ? `
+          <button onclick="alterarStatus('${ag._id}', 'confirmado')" class="btn-acao reabrir" style="background: #252525; border: 1px solid #555; color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
+            ↩️ Reativar Horário
+          </button>
+        ` : ""}
+        
         </div>
       </div>
     `;
