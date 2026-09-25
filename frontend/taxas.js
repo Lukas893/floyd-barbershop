@@ -94,3 +94,22 @@ function atualizarAvisoDomingo(dataInput) {
 
   return resultado.temTaxa ? 1.20 : 1.0;
 }
+
+// CALCULA O PREÇO FINAL APLICANDO OS 20% DE DOMINGOS E FERIADOS
+function calcularPrecoFinal(valorBase, dataStr) {
+  let valor = Number(valorBase) || 0;
+  let dataAlvo = dataStr;
+
+  // Se não passou a data, pega direto do campo da tela
+  if (!dataAlvo) {
+    const campo = document.getElementById("data-agendamento");
+    if (campo) dataAlvo = campo.value;
+  }
+
+  // Verifica se é domingo ou feriado oficial de Anápolis
+  const info = verificarDomingoOuFeriado(dataAlvo);
+  const taxa = info.temTaxa ? 1.20 : 1.0;
+
+  // Se passou valor, retorna o valor com a taxa aplicada. Se não, retorna o multiplicador
+  return valor > 0 ? Number((valor * taxa).toFixed(2)) : taxa;
+}
