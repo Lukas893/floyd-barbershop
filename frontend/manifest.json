@@ -5,18 +5,20 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#121212",
-  "theme_color": "#e50914",
+  "theme_color": "#121212",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "img/1002130483.jpg",
+      "src": "img/icone-app.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "img/1002130483.jpg",
+      "src": "img/icone-app.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
