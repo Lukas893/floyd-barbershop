@@ -30,18 +30,14 @@ app.use(express.json());
 
 // 3. FIM DO CACHE: Garante que celular e clientes sempre recebam a versão mais recente na hora
 app.use(express.static(path.resolve(__dirname, "../../frontend"), {
-  etag: true,
-  setHeaders: (res, caminho) => {
-    if (caminho.endsWith(".html")) {
-      // HTML nunca é guardado em cache
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith(".html")) {
       res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     } else {
-      // JS e CSS sempre revalidam com o servidor antes de usar
-      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      res.setHeader("Cache-Control", "public, max-age=86400");
     }
   }
 }));
-
 // Rota camuflada do status do WhatsApp (sem expor /admin/)
 app.get("/floyd-api/whatsapp-status", (req, res) => {
   const qr = obterQrCodeAtual();

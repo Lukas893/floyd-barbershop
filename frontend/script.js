@@ -101,12 +101,18 @@ dataInput.addEventListener("change", async () => {
   const dataEscolhida = dataInput.value;
   if (!dataEscolhida) return;
 
-  // Atualiza o aviso de domingo se houver
+  // 1. Atualiza aviso de domingo e feriado de Anápolis (+20%)
   if (typeof atualizarAvisoDomingo === "function") {
     atualizarAvisoDomingo(dataInput);
   }
 
-  gridHorariosContainer.innerHTML = "<p class='loading'>Verificando horários disponíveis...</p>";
+  // 2. Verifica se o Floyd pausou a agenda nesta data
+  const dataISO = dataEscolhida.includes("/") ? dataEscolhida.split("/").reverse().join("-") : dataEscolhida;
+  const pausaAtiva = await verificarPausaData(dataISO);
+  if (pausaAtiva) {
+    gridHorariosContainer.innerHTML = `<p class="aviso" style="color: #ffd166;">${pausaAtiva.mensagem}</p>`;
+    return; // Não deixa marcar horário se o barbeiro estiver de pausa
+  }
   horarioSelecionado = null;
 
   try {
@@ -360,7 +366,6 @@ formAgendamento.addEventListener("submit", (evento) => {
   }
   // ================================================================
 
-
   // Abre o modal de confirmação
   modalConfirmacao.style.display = "flex";
 });
@@ -436,6 +441,32 @@ function mostrarMensagem(texto, tipo) {
 
   // Rola a tela suavemente para o cliente ver o aviso na hora:
   statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+// Verifica se a data selecionada está dentro de algum período de pausa do Floyd
+async function verificarPausaData(dataISO) {
+  try {
+    const res = await fetch(`${API_URL}/bloqueios`);
+    const bloqueios = await res.json();
+    const avisoBox = document.getElementById("avisoPausaFloyd");
+    const textoBox = document.getElementById("textoPausaFloyd");
+
+    for (const b of bloqueios) {
+      if (dataISO >= b.dataInicio && dataISO <= b.dataFim) {
+        const msg = `Nesse período o Floyd não irá atender (${b.motivo || "motivos pessoais"}). Ele voltará a cortar cabelo no dia <strong>${b.dataRetorno}</strong>.`;
+        if (avisoBox && textoBox) {
+          textoBox.innerHTML = msg;
+          avisoBox.style.display = "flex";
+        }
+        return { bloqueado: true, mensagem: msg };
+      }
+    }
+
+    if (avisoBox) avisoBox.style.display = "none";
+    return null;
+  } catch (e) {
+    return null;
+  }
 }
 
 carregarServicos();

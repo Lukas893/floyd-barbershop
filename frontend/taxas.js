@@ -1,46 +1,96 @@
-const PERCENTUAL_DOMINGO = 0.20; 
+// Feriados Fixos (Nacionais e Municipais de Anápolis)
+const FERIADOS_FIXOS_ANAPOLIS = {
+  "01/01": "Confraternização Universal (Ano Novo)",
+  "21/04": "Tiradentes",
+  "01/05": "Dia do Trabalhador",
+  "26/07": "Padroeira de Anápolis (Sant'Ana)",
+  "31/07": "Aniversário de Anápolis",
+  "07/09": "Independência do Brasil",
+  "12/10": "Nossa Senhora Aparecida",
+  "02/11": "Finados",
+  "15/11": "Proclamação da República",
+  "20/11": "Dia da Consciência Negra",
+  "25/12": "Natal"
+};
 
-// 1. Verifica com segurança se a data é um Domingo (0 = Domingo)
-function verificarSeEhDomingo(dataStr) {
-  if (!dataStr) return false;
-  // Divide a data para não sofrer com fuso horário do navegador
-  const partes = dataStr.includes("/") ? dataStr.split("/").reverse() : dataStr.split("-");
-  const dataObj = new Date(partes[0], partes - 1, partes, 12, 0, 0);
-  return dataObj.getDay() === 0;
-}
+// Calcula feriados móveis daquele ano (Carnaval, Sexta-Feira Santa e Corpus Christi)
+function obterFeriadosMoveis(ano) {
+  const a = ano % 19;
+  const b = Math.floor(ano / 100);
+  const c = ano % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const L = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * L) / 451);
+  const mesPascoa = Math.floor((h + L - 7 * m + 114) / 31);
+  const diaPascoa = ((h + L - 7 * m + 114) % 31) + 1;
+  const pascoa = new Date(ano, mesPascoa - 1, diaPascoa);
 
-// 2. Calcula o valor final aplicando a taxa se for domingo
-function calcularPrecoFinal(valorBase, dataStr) {
-  const ehDomingo = verificarSeEhDomingo(dataStr);
-  const taxa = ehDomingo ? valorBase * PERCENTUAL_DOMINGO : 0;
-  const valorTotal = valorBase + taxa;
+  const carnaval = new Date(pascoa.getTime() - 47 * 86400000);
+  const sextaSanta = new Date(pascoa.getTime() - 2 * 86400000);
+  const corpusChristi = new Date(pascoa.getTime() + 60 * 86400000);
+
+  const fmt = (d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 
   return {
-    ehDomingo,
-    taxa,
-    valorTotal
+    [fmt(carnaval)]: "Carnaval",
+    [fmt(sextaSanta)]: "Sexta-feira Santa",
+    [fmt(corpusChristi)]: "Corpus Christi"
   };
 }
 
-// 3. Exibe ou remove o aviso amarelo na tela do cliente
-function atualizarAvisoDomingo(dataInput) {
-  if (!dataInput) return;
+// Verifica se a data é Domingo ou Feriado
+function verificarDomingoOuFeriado(dataStr) {
+  if (!dataStr) return { temTaxa: false, motivo: "" };
 
-  const avisoExistente = document.getElementById("aviso-domingo");
-  const ehDomingo = verificarSeEhDomingo(dataInput.value);
-
-  if (ehDomingo) {
-    if (!avisoExistente) {
-      const p = document.createElement("p");
-      p.id = "aviso-domingo";
-      p.style.color = "#f1c40f"; // Dourado
-      p.style.fontSize = "0.85rem";
-      p.style.fontWeight = "600";
-      p.style.marginTop = "8px";
-      p.innerHTML = "⚡ <em>Atendimento especial de Domingo (+20% sobre o valor dos serviços).</em>";
-      dataInput.parentNode.appendChild(p);
-    }
-  } else if (avisoExistente) {
-    avisoExistente.remove();
+  let ano, mes, dia;
+  if (dataStr.includes("/")) {
+    [dia, mes, ano] = dataStr.split("/").map(Number);
+  } else {
+    [ano, mes, dia] = dataStr.split("-").map(Number);
   }
+
+  const dataObj = new Date(ano, mes - 1, dia, 12, 0, 0);
+
+  // 1. Domingo
+  if (dataObj.getDay() === 0) {
+    return { temTaxa: true, motivo: "Domingo" };
+  }
+
+  // 2. Feriados
+  const diaMes = `${String(dia).padStart(2, "0")}/${String(mes).padStart(2, "0")}`;
+  if (FERIADOS_FIXOS_ANAPOLIS[diaMes]) {
+    return { temTaxa: true, motivo: `Feriado (${FERIADOS_FIXOS_ANAPOLIS[diaMes]})` };
+  }
+
+  const feriadosMoveis = obterFeriadosMoveis(ano);
+  if (feriadosMoveis[diaMes]) {
+    return { temTaxa: true, motivo: `Feriado (${feriadosMoveis[diaMes]})` };
+  }
+
+  return { temTaxa: false, motivo: "" };
+}
+
+// Atualiza o aviso visual na tela
+function atualizarAvisoDomingo(dataInput) {
+  const dataEscolhida = dataInput.value;
+  const resultado = verificarDomingoOuFeriado(dataEscolhida);
+  const aviso = document.getElementById("avisoTaxaEspecial");
+  const motivoTexto = document.getElementById("motivoTaxaTexto");
+
+  if (aviso) {
+    if (resultado.temTaxa) {
+      if (motivoTexto) motivoTexto.innerText = resultado.motivo;
+      aviso.style.display = "flex";
+    } else {
+      aviso.style.display = "none";
+    }
+  }
+
+  return resultado.temTaxa ? 1.20 : 1.0;
 }

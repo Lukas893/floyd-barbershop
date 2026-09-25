@@ -770,5 +770,21 @@ if (btnExportar) {
     exportarParaCSV(todosAgendamentos);
   });
 }
+// ATUALIZAÇÃO AUTOMÁTICA EM TEMPO REAL (A CADA 15 SEGUNDOS)
+setInterval(async () => {
+  try {
+    const resposta = await fetch(`${API_URL}/agendamentos`);
+    const dadosNovos = await resposta.json();
+
+    // Se a quantidade de agendamentos mudou (entrou agendamento novo ou alguém cancelou)
+    if (dadosNovos.length !== todosAgendamentos.length) {
+      console.log("🔔 [Admin] Novos dados recebidos! Atualizando painel...");
+      todosAgendamentos = dadosNovos;
+      atualizarDashboard(); // Redesenha cards, gráficos e tabela automaticamente!
+    }
+  } catch (err) {
+    // Falha silenciosa de conexão momentânea
+  }
+}, 15000); // 15 segundos
 
 verificarAutenticacao();

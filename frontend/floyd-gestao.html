@@ -63,6 +63,10 @@
       <button type="button" id="btnExportarCSV" class="btn-exportar-admin" style="margin-top: 10px;">
         📄 Baixar Relatório (PDF)
       </button>
+
+      <button type="button" id="btnPausarAgenda" class="btn-secundario" style="margin-top: 10px; margin-right: 8px;">
+        ⏸️ Pausar Agenda
+      </button>
     </div>
   </header>
 
@@ -232,8 +236,37 @@
     </div>
   </div>
 
+  <!-- MODAL DE PAUSAR AGENDA / FÉRIAS -->
+<div id="modalPausaAgenda" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: #181818; border: 1px solid #333; border-radius: 12px; width: 100%; max-width: 450px; padding: 25px; color: #fff;">
+    <h3 style="color: #e50914; margin-top: 0;">⏸️ Pausar Agendamentos (Viagem/Férias)</h3>
+    <p style="color: #aaa; font-size: 0.85rem; margin-bottom: 20px;">Bloqueie dias para que ninguém consiga marcar horários.</p>
+    
+    <label style="font-size: 0.85rem; color: #ccc;">Data de Início da Pausa:</label>
+    <input type="date" id="pausaDataInicio" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; margin: 6px 0 15px 0;">
+    
+    <label style="font-size: 0.85rem; color: #ccc;">Data de Término da Pausa:</label>
+    <input type="date" id="pausaDataFim" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; margin: 6px 0 15px 0;">
+    
+    <label style="font-size: 0.85rem; color: #ccc;">Data que voltará a cortar (ex: 28/10/2026):</label>
+    <input type="text" id="pausaDataRetorno" placeholder="Ex: 28/10/2026" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; margin: 6px 0 15px 0;">
+
+    <label style="font-size: 0.85rem; color: #ccc;">Motivo (Opcional):</label>
+    <input type="text" id="pausaMotivo" placeholder="Ex: Viagem pessoal" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; margin: 6px 0 20px 0;">
+
+    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+      <button type="button" onclick="fecharModalPausa()" style="padding: 10px 18px; background: #333; color: #fff; border: none; border-radius: 6px; cursor: pointer;">Cancelar</button>
+      <button type="button" onclick="salvarPausaAgenda()" style="padding: 10px 18px; background: #e50914; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Salvar Pausa</button>
+    </div>
+
+    <div id="listaPausasAtivas" style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px; font-size: 0.85rem;"></div>
+  </div>
+</div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="relatorios.js"></script>
   <script src="admin.js"></script>
+  <script src="pausas.js"></script>
+
 </body>
 </html>

@@ -17,11 +17,41 @@ function exportarParaCSV(listaAgendamentos) {
     alert("Nenhum agendamento encontrado para gerar o PDF.");
     return;
   }
+// Pergunta interativa para o Floyd escolher o período do relatório
+  const opcao = prompt(
+    "📊 SELECIONE O PERÍODO DO RELATÓRIO:\n\n" +
+    "1 - Últimos 7 dias (1 semana)\n" +
+    "2 - Últimos 15 dias (2 semanas)\n" +
+    "3 - Últimos 30 dias (1 mês)\n" +
+    "4 - Todos os agendamentos (Completo)\n\n" +
+    "Digite o número da opção (1, 2, 3 ou 4):",
+    "1"
+  );
 
-  // Ordena cronologicamente
-  const ordenados = [...listaAgendamentos].sort((a, b) => {
-    return converterParaTimestamp(a.data, a.horario) - converterParaTimestamp(b.data, b.horario);
-  });
+  if (!opcao) return; // Se o Floyd clicou em cancelar, não faz nada
+
+  const agora = Date.now();
+  let diasLimite = 0;
+  if (opcao === "1") diasLimite = 7;
+  else if (opcao === "2") diasLimite = 15;
+  else if (opcao === "3") diasLimite = 30;
+
+  // Filtra pelo período escolhido e ordena por data e hora
+  const ordenados = [...listaAgendamentos]
+    .filter(item => {
+      if (diasLimite === 0) return true; // Opção 4 traz tudo
+      const tempoItem = converterParaTimestamp(item.data, item.horario);
+      const diferencaDias = (agora - tempoItem) / (1000 * 60 * 60 * 24);
+      return diferencaDias >= 0 && diferencaDias <= diasLimite;
+    })
+    .sort((a, b) => {
+      return converterParaTimestamp(a.data, a.horario) - converterParaTimestamp(b.data, b.horario);
+    });
+
+  if (ordenados.length === 0) {
+    alert("Nenhum agendamento encontrado para o período selecionado.");
+    return;
+  }
 
   let faturamentoTotal = 0;
   let totalCortesValidos = 0;

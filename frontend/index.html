@@ -88,12 +88,29 @@
       </div>
     </section>
 
-    <!-- ETAPA 2: Data e Horários -->
+   <!-- ETAPA 2: Data e Horários -->
     <section class="section">
       <h2>2. Escolha a Data e o Horário</h2>
+
       <div class="data-container">
         <label for="data-agendamento">Selecione a Data:</label>
         <input type="date" id="data-agendamento" required>
+      
+        <!-- AVISO DE TAXA DE 20% (DOMINGOS E FERIADOS DE ANÁPOLIS) -->
+        <div id="avisoTaxaEspecial" style="display: none; background: rgba(229, 9, 20, 0.12); border: 1px solid #e50914; border-radius: 8px; padding: 12px 16px; margin-top: 10px; color: #ff6b6b; font-size: 0.9rem; align-items: center; gap: 10px;">
+          <span style="font-size: 1.3rem;">⚠️</span>
+          <div>
+            <strong>Aviso (<span id="motivoTaxaTexto">Domingo</span>):</strong> Aos domingos e feriados, os serviços possuem um acréscimo de <strong>20%</strong> sobre o valor padrão.
+          </div>
+        </div>
+      
+        <!-- AVISO DE PAUSA / FÉRIAS DO FLOYD -->
+        <div id="avisoPausaFloyd" style="display: none; background: rgba(255, 171, 0, 0.12); border: 1px solid #ffab00; border-radius: 8px; padding: 14px 18px; margin-top: 12px; color: #ffd166; font-size: 0.95rem; align-items: center; gap: 12px;">
+          <span style="font-size: 1.5rem;">🏖️</span>
+          <div id="textoPausaFloyd">
+            Neste dia o Floyd não irá atender por motivos pessoais.
+          </div>
+        </div>
       </div>
 
       <div class="horarios-container">

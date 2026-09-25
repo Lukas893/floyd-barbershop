@@ -138,7 +138,7 @@ class AgendamentoController{
       const agendamentoAtualizado = await agendamento.findByIdAndUpdate(
         id,
         { status },
-        { new: true }
+        { returnDocument: 'after' }
       ).populate("servicos");
 
       if (!agendamentoAtualizado) {
