@@ -51,13 +51,16 @@ async function salvarPausaAgenda() {
     return;
   }
 
-  await fetch(`${URL_API_PAUSAS}/bloqueios`, {
+const res = await fetch(`${URL_API_PAUSAS}/bloqueios`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ dataInicio, dataFim, dataRetorno, motivo })
   });
 
-  alert("Pausa programada com sucesso!");
+  const dados = await res.json();
+  const qtd = dados.canceladosCount || 0;
+
+  alert(`Pausa programada com sucesso! ${qtd} cliente(s) agendados foram cancelados e avisados no WhatsApp.`);
   fecharModalPausa();
 }
 

@@ -2,8 +2,56 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import agendamentoController from "../controllers/agendamentoController.js";
 import Bloqueio from "../models/bloqueio.js";
+import Agendamentos from "../models/Agendamentos.js";
+import { enviarMensagemWhatsApp } from "../services/whatsappClient.js";
 
 const routes = express.Router();
+
+// 2. Criar pausa com cancelamento e notificação automática no WhatsApp
+routes.post("/bloqueios", async (req, res) => {
+  try {
+    const { dataInicio, dataFim, motivo, dataRetorno } = req.body;
+    const novo = await Bloqueio.create({ dataInicio, dataFim, motivo, dataRetorno });
+
+    // Gera lista com todas as datas do período em ISO e BR
+    const datasAfetadas = [];
+    let atual = new Date(`${dataInicio}T12:00:00`);
+    const fim = new Date(`${dataFim}T12:00:00`);
+    while (atual <= fim) {
+      const a = atual.getFullYear();
+      const m = String(atual.getMonth() + 1).padStart(2, "0");
+      const d = String(atual.getDate()).padStart(2, "0");
+      datasAfetadas.push(`${a}-${m}-${d}`);
+      datasAfetadas.push(`${d}/${m}/${a}`);
+      atual.setDate(atual.getDate() + 1);
+    }
+
+    // Busca clientes marcados dentro do período de pausa
+    const agendamentosAfetados = await Agendamentos.find({
+      data: { $in: datasAfetadas },
+      status: { $nin: ["cancelado", "concluido"] }
+    });
+
+    let canceladosCount = 0;
+    for (const item of agendamentosAfetados) {
+      item.status = "cancelado";
+      item.observacoes = `Cancelado automaticamente por pausa/férias da barbearia (${motivo || "viagem/pessoal"})`;
+      await item.save();
+
+      const primeiroNome = item.clienteNome ? item.clienteNome.split(" ")[0] : "Cliente";
+      const motivoTexto = motivo || "motivos pessoais/viagem";
+      
+      const mensagem = `Fala, ${primeiroNome}! ✂️ Aqui é da *Floyd Barbershop*.\n\nPassando para avisar que o barbeiro precisou pausar a agenda entre *${dataInicio.split("-").reverse().join("/")}* e *${dataFim.split("-").reverse().join("/")}* (${motivoTexto}).\n\nPor isso, o seu agendamento do dia *${item.data}* às *${item.horario}* precisou ser cancelado no sistema.\n\nOs atendimentos voltam ao normal no dia *${dataRetorno}*. Pedimos desculpas pelo imprevisto e te esperamos no retorno! 💈`;
+
+      await enviarMensagemWhatsApp(item.clienteTelefone, mensagem).catch(() => {});
+      canceladosCount++;
+    }
+
+    res.status(201).json({ novo, canceladosCount });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
 
 // 1. Listar pausas ativas
 routes.get("/bloqueios", async (req, res) => {
@@ -14,18 +62,6 @@ routes.get("/bloqueios", async (req, res) => {
     res.status(500).json({ erro: err.message });
   }
 });
-
-// 2. Criar pausa
-routes.post("/bloqueios", async (req, res) => {
-  try {
-    const { dataInicio, dataFim, motivo, dataRetorno } = req.body;
-    const novo = await Bloqueio.create({ dataInicio, dataFim, motivo, dataRetorno });
-    res.status(201).json(novo);
-  } catch (err) {
-    res.status(500).json({ erro: err.message });
-  }
-});
-
 // 3. Remover pausa
 routes.delete("/bloqueios/:id", async (req, res) => {
   try {

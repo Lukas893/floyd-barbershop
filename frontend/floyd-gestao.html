@@ -263,6 +263,32 @@
     <div id="listaPausasAtivas" style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px; font-size: 0.85rem;"></div>
   </div>
 </div>
+<!-- MODAL DE ESCOLHA DE PERÍODO DO RELATÓRIO (PDF) -->
+<div id="modalPeriodoRelatorio" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: #181818; border: 1px solid #333; border-radius: 12px; width: 100%; max-width: 420px; padding: 25px; color: #fff; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+    <h3 style="color: #e50914; margin-top: 0; margin-bottom: 8px;">📊 Relatório Oficial em PDF</h3>
+    <p style="color: #aaa; font-size: 0.85rem; margin-bottom: 22px;">Selecione o período que deseja exportar:</p>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+      <button type="button" onclick="confirmarExportacaoPeriodo(7)" style="padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#444'">
+        📅 Últimos 7 Dias (1 Semana)
+      </button>
+      <button type="button" onclick="confirmarExportacaoPeriodo(15)" style="padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#444'">
+        📅 Últimos 15 Dias (2 Semanas)
+      </button>
+      <button type="button" onclick="confirmarExportacaoPeriodo(30)" style="padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#444'">
+        📅 Últimos 30 Dias (1 Mês)
+      </button>
+      <button type="button" onclick="confirmarExportacaoPeriodo(0)" style="padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#444'">
+        📋 Todos os Agendamentos (Completo)
+      </button>
+    </div>
+
+    <button type="button" onclick="fecharModalPeriodo()" style="width: 100%; padding: 10px; background: transparent; color: #888; border: 1px solid #333; border-radius: 6px; cursor: pointer;">
+      Cancelar
+    </button>
+  </div>
+</div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="relatorios.js"></script>

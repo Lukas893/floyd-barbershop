@@ -12,34 +12,39 @@ function converterParaTimestamp(dataStr, horarioStr = "00:00") {
 }
 
 // Gera o Relatório Oficial em PDF com Fundo Preto Total (Sangria Completa)
+let listaAgendamentosTemp = [];
+
 function exportarParaCSV(listaAgendamentos) {
   if (!listaAgendamentos || listaAgendamentos.length === 0) {
     alert("Nenhum agendamento encontrado para gerar o PDF.");
     return;
   }
-// Pergunta interativa para o Floyd escolher o período do relatório
-  const opcao = prompt(
-    "📊 SELECIONE O PERÍODO DO RELATÓRIO:\n\n" +
-    "1 - Últimos 7 dias (1 semana)\n" +
-    "2 - Últimos 15 dias (2 semanas)\n" +
-    "3 - Últimos 30 dias (1 mês)\n" +
-    "4 - Todos os agendamentos (Completo)\n\n" +
-    "Digite o número da opção (1, 2, 3 ou 4):",
-    "1"
-  );
+  listaAgendamentosTemp = listaAgendamentos;
+  const modal = document.getElementById("modalPeriodoRelatorio");
+  if (modal) {
+    modal.style.display = "flex";
+  } else {
+    gerarPDFPorDias(listaAgendamentosTemp, 0);
+  }
+}
 
-  if (!opcao) return; // Se o Floyd clicou em cancelar, não faz nada
+function fecharModalPeriodo() {
+  const modal = document.getElementById("modalPeriodoRelatorio");
+  if (modal) modal.style.display = "none";
+}
 
+function confirmarExportacaoPeriodo(diasLimite) {
+  fecharModalPeriodo();
+  gerarPDFPorDias(listaAgendamentosTemp, diasLimite);
+}
+
+// Gera o Relatório Oficial em PDF
+function gerarPDFPorDias(listaAgendamentos, diasLimite) {
   const agora = Date.now();
-  let diasLimite = 0;
-  if (opcao === "1") diasLimite = 7;
-  else if (opcao === "2") diasLimite = 15;
-  else if (opcao === "3") diasLimite = 30;
 
-  // Filtra pelo período escolhido e ordena por data e hora
   const ordenados = [...listaAgendamentos]
     .filter(item => {
-      if (diasLimite === 0) return true; // Opção 4 traz tudo
+      if (diasLimite === 0) return true; // Opção 0: Todos
       const tempoItem = converterParaTimestamp(item.data, item.horario);
       const diferencaDias = (agora - tempoItem) / (1000 * 60 * 60 * 24);
       return diferencaDias >= 0 && diferencaDias <= diasLimite;
