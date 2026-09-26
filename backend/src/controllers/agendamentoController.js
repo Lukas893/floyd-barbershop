@@ -4,6 +4,25 @@ import { enviarEmailConfirmacao } from "../services/emailService.js";
 import { notificarClienteWhatsApp, notificarBarbeiroWhatsApp, notificarCancelamentoWhatsApp, notificarAprovacaoWhatsApp } from "../services/whatsappService.js";
 import { gerarLinkGoogleCalendar } from "../utils/googleCalendarHelper.js";
 
+function ehDomingoOuFeriadoBackend(dataStr) {
+  if (!dataStr) return false;
+  let ano, mes, dia;
+  if (dataStr.includes("/")) {
+    [dia, mes, ano] = dataStr.split("/").map(Number);
+  } else {
+    [ano, mes, dia] = dataStr.split("-").map(Number);
+  }
+  const dataObj = new Date(ano, mes - 1, dia, 12, 0, 0);
+  if (dataObj.getDay() === 0) return true; // Domingo
+
+  const FERIADOS = [
+    "01/01", "21/04", "01/05", "26/07", "31/07",
+    "07/09", "12/10", "02/11", "15/11", "20/11", "25/12"
+  ];
+  const diaMes = `${String(dia).padStart(2, "0")}/${String(mes).padStart(2, "0")}`;
+  return FERIADOS.includes(diaMes);
+}
+
 class AgendamentoController{
     // Listar todos os agendamentos com dados completos do serviço
     static async listarAgendamentos(req, res) {
@@ -81,11 +100,14 @@ class AgendamentoController{
       // Buscar serviços cadastrado no banco
       const servicosCadastrados = await servico.find({ _id: { $in : servicosIds } });
 
-      // CÁLCULO BLINDADO (Soma cada serviço da lista, mesmo que repetido): 
-      const valorTotalReal = servicosIds.reduce((soma, id) => {
+      // CÁLCULO COM A TAXA DE DOMINGO / FERIADO (+20%):
+      const somaBase = servicosIds.reduce((soma, id) => {
         const s = servicosCadastrados.find(item => item._id.toString() === id.toString());
         return soma + (s ? s.preco : 0);
       }, 0);
+
+      const multiplicador = ehDomingoOuFeriadoBackend(data) ? 1.20 : 1.0;
+      const valorTotalReal = Number((somaBase * multiplicador).toFixed(2));
 
       enviarEmailConfirmacao({
         idAgendamento: novoAgendamento._id,
@@ -146,8 +168,10 @@ class AgendamentoController{
       }
       // SE O FLOYD CONFIRMAR O AGENDAMENTO:
       if (status === "confirmado") {
-        const valorCalculado = agendamentoAtualizado.servicos?.reduce((acc, s) => acc + (s.preco || 0), 0) || 0;
-
+        const somaBase = agendamentoAtualizado.servicos?.reduce((acc, s) => acc + (s.preco || 0), 0) || 0;
+        const multiplicador = ehDomingoOuFeriadoBackend(agendamentoAtualizado.data) ? 1.20 : 1.0;
+        const valorCalculado = Number((somaBase * multiplicador).toFixed(2));
+        
         notificarAprovacaoWhatsApp({
           clienteNome: agendamentoAtualizado.clienteNome,
           clienteTelefone: agendamentoAtualizado.clienteTelefone,

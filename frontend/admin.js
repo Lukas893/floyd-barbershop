@@ -3,40 +3,72 @@ const API_URL = window.location.origin;
 let todosAgendamentos = [];
 let statusFiltroAtual = "todos";
 let totalAgendamentosAnterior = null;
+let audioCtx = null;
 
 // ========================================================
 // SOM DE NOTIFICAÇÃO (Web Audio API nativa - Sem arquivos externos)
 // ========================================================
+function desbloquearAudioAdmin() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+}
+
+// Desbloqueia o áudio assim que o Floyd clicar em qualquer lugar do painel
+window.addEventListener("click", desbloquearAudioAdmin, { once: true });
+
 function tocarSomNotificacao() {
   try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    
-    // Primeiro tom (880 Hz)
+    desbloquearAudioAdmin();
+    if (!audioCtx) return;
+
+    const agora = audioCtx.currentTime;
+
+    // Primeiro bip (880 Hz)
     const osc1 = audioCtx.createOscillator();
     const gain1 = audioCtx.createGain();
     osc1.type = "sine";
-    osc1.frequency.setValueAtTime(880, audioCtx.currentTime);
-    gain1.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+    osc1.frequency.setValueAtTime(880, agora);
+    gain1.gain.setValueAtTime(0.2, agora);
+    gain1.gain.exponentialRampToValueAtTime(0.001, agora + 0.25);
     osc1.connect(gain1);
     gain1.connect(audioCtx.destination);
-    osc1.start();
-    osc1.stop(audioCtx.currentTime + 0.3);
+    osc1.start(agora);
+    osc1.stop(agora + 0.25);
 
-    // Segundo tom harmônico (1320 Hz)
+    // Segundo bip agudo harmônico (1320 Hz)
     const osc2 = audioCtx.createOscillator();
     const gain2 = audioCtx.createGain();
     osc2.type = "sine";
-    osc2.frequency.setValueAtTime(1320, audioCtx.currentTime + 0.12);
-    gain2.gain.setValueAtTime(0.15, audioCtx.currentTime + 0.12);
-    gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+    osc2.frequency.setValueAtTime(1320, agora + 0.15);
+    gain2.gain.setValueAtTime(0.2, agora + 0.15);
+    gain2.gain.exponentialRampToValueAtTime(0.001, agora + 0.45);
     osc2.connect(gain2);
     gain2.connect(audioCtx.destination);
-    osc2.start(audioCtx.currentTime + 0.12);
-    osc2.stop(audioCtx.currentTime + 0.45);
+    osc2.start(agora + 0.15);
+    osc2.stop(agora + 0.45);
   } catch (e) {
-    console.log("Audio indisponivel antes do primeiro clique do usuario");
+    console.log("Aviso de áudio:", e);
   }
+}
+// Verifica domingo ou feriado de Anápolis no Admin
+function verificarTaxaDataAdmin(dataStr) {
+  if (!dataStr) return false;
+  let ano, mes, dia;
+  if (dataStr.includes("/")) {
+    [dia, mes, ano] = dataStr.split("/").map(Number);
+  } else {
+    [ano, mes, dia] = dataStr.split("-").map(Number);
+  }
+  const d = new Date(ano, mes - 1, dia, 12, 0, 0);
+  if (d.getDay() === 0) return true;
+
+  const FERIADOS = ["01/01", "21/04", "01/05", "26/07", "31/07", "07/09", "12/10", "02/11", "15/11", "20/11", "25/12"];
+  const diaMes = `${String(dia).padStart(2, "0")}/${String(mes).padStart(2, "0")}`;
+  return FERIADOS.includes(diaMes);
 }
 
 // ========================================================
@@ -200,8 +232,10 @@ function calcularMetricas(lista) {
 
   lista.forEach(ag => {
     const status = ag.status || "pendente";
-    const valorTotal = ag.servicos?.reduce((soma, s) => soma + (s.preco || 0), 0) || 0;
-
+    let valorTotal = ag.servicos?.reduce((soma, s) => soma + (s.preco || 0), 0) || 0;
+    if (verificarTaxaDataAdmin(ag.data)) {
+      valorTotal = valorTotal * 1.20;
+    }
     if (status !== "cancelado") {
       faturamento += valorTotal;
     }
@@ -248,7 +282,9 @@ function renderizarCards(agendamentos) {
 
   agendamentos.forEach(ag => {
     const status = ag.status || "pendente";
-    const valorTotal = ag.servicos?.reduce((soma, s) => soma + (s.preco || 0), 0) || 0;
+    const somaBase = ag.servicos?.reduce((soma, s) => soma + (s.preco || 0), 0) || 0;
+    const temTaxa = verificarTaxaDataAdmin(ag.data);
+    const valorTotal = temTaxa ? (somaBase * 1.20) : somaBase;
     const nomesServicos = ag.servicos?.map(s => s.nome).join(" + ") || "Serviços da Barbearia";
 
     const historicoCliente = todosAgendamentos.filter(item => item.clienteTelefone === ag.clienteTelefone);
@@ -289,6 +325,7 @@ function renderizarCards(agendamentos) {
       <div class="admin-card-rodape">
         <span style="font-size: 1.1rem; font-weight: 700; color: #fff;">
           Total: <span style="color: #e5242d;">R$ ${valorTotal.toFixed(2)}</span>
+          ${temTaxa ? '<small style="color: #f1c40f; font-size: 0.75rem; display: block; margin-top: 2px;">(+20% Domingo/Feriado)</small>' : ''}
         </span>
 
         <div class="admin-acoes-botoes">
@@ -775,6 +812,12 @@ setInterval(async () => {
   try {
     const resposta = await fetch(`${API_URL}/agendamentos`);
     const dadosNovos = await resposta.json();
+
+    // Se entrou agendamento novo, toca o som!
+    if (todosAgendamentos.length > 0 && dadosNovos.length > todosAgendamentos.length) {
+      console.log("🔔 [Admin] Novo agendamento recebido! Tocando som...");
+      tocarSomNotificacao(); 
+    }
 
     // Se a quantidade de agendamentos mudou (entrou agendamento novo ou alguém cancelou)
     if (dadosNovos.length !== todosAgendamentos.length) {

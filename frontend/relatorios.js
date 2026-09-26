@@ -74,10 +74,24 @@ function exportarParaCSV(listaAgendamentos) {
       : "Serviço";
 
     let valorItem = 0;
+
     if (Array.isArray(item.servicos)) {
-      item.servicos.forEach(s => { 
-        valorItem += Number(s.preco || s.valor || 0); 
+      item.servicos.forEach(s => {
+        valorItem += Number(s.preco || s.valor || 0);
       });
+    }
+
+    // Aplica os 20% no relatório se for domingo ou feriado oficial de Anápolis
+    let d = item.data || "";
+    let ano, mes, dia;
+    if (d.includes("/")) [dia, mes, ano] = d.split("/").map(Number);
+    else [ano, mes, dia] = d.split("-").map(Number);
+    const dObj = new Date(ano, mes - 1, dia, 12, 0, 0);
+    const ehDom = dObj.getDay() === 0;
+    const feriadosAnap = ["01/01","21/04","01/05","26/07","31/07","07/09","12/10","02/11","15/11","20/11","25/12"];
+    const diaMes = `${String(dia).padStart(2, "0")}/${String(mes).padStart(2, "0")}`;
+    if (ehDom || feriadosAnap.includes(diaMes)) {
+      valorItem = Number((valorItem * 1.20).toFixed(2));
     }
 
     if (item.status !== "cancelado") {
