@@ -90,9 +90,7 @@ function verificarAutenticacao() {
     if (modalLogin) modalLogin.style.display = "none";
     if (painelHeader) painelHeader.style.display = "block";
     if (painelConteudo) painelConteudo.style.display = "block";
-    carregarPainel();
-    // Auto-atualização periódica a cada 30 segundos com alerta sonoro
-    setInterval(carregarPainelSilencioso, 30000);
+    carregarPainel();;
   } else {
     if (modalLogin) modalLogin.style.display = "flex";
     if (painelHeader) painelHeader.style.display = "none";
@@ -164,7 +162,10 @@ async function carregarPainelSilencioso() {
   try {
     const token = sessionStorage.getItem("floyd_token") || "";
     const resposta = await fetch(`${API_URL}/agendamentos`, {
-      headers: { "x-admin-token": token }
+      headers: { 
+        "Content-Type": "application/json",
+        "x-admin-token": token
+       }
     });
     const novosDados = await resposta.json();
 
@@ -807,27 +808,5 @@ if (btnExportar) {
     exportarParaCSV(todosAgendamentos);
   });
 }
-// ATUALIZAÇÃO AUTOMÁTICA EM TEMPO REAL (A CADA 15 SEGUNDOS)
-setInterval(async () => {
-  try {
-    const resposta = await fetch(`${API_URL}/agendamentos`);
-    const dadosNovos = await resposta.json();
-
-    // Se entrou agendamento novo, toca o som!
-    if (todosAgendamentos.length > 0 && dadosNovos.length > todosAgendamentos.length) {
-      console.log("🔔 [Admin] Novo agendamento recebido! Tocando som...");
-      tocarSomNotificacao(); 
-    }
-
-    // Se a quantidade de agendamentos mudou (entrou agendamento novo ou alguém cancelou)
-    if (dadosNovos.length !== todosAgendamentos.length) {
-      console.log("🔔 [Admin] Novos dados recebidos! Atualizando painel...");
-      todosAgendamentos = dadosNovos;
-      atualizarDashboard(); // Redesenha cards, gráficos e tabela automaticamente!
-    }
-  } catch (err) {
-    // Falha silenciosa de conexão momentânea
-  }
-}, 15000); // 15 segundos
 
 verificarAutenticacao();

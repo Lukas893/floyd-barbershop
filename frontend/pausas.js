@@ -4,25 +4,6 @@
 
 const URL_API_PAUSAS = window.location.origin;
 
-// 1. ATUALIZAÇÃO AUTOMÁTICA EM TEMPO REAL A CADA 15 SEGUNDOS (SEM F5)
-setInterval(async () => {
-  try {
-    const res = await fetch(`${URL_API_PAUSAS}/agendamentos`);
-    const dados = await res.json();
-    
-    // Se a quantidade mudou (entrou agendamento novo ou alguém cancelou)
-    if (typeof todosAgendamentos !== "undefined" && dados.length !== todosAgendamentos.length) {
-      console.log("🔔 [Admin] Novos agendamentos detectados! Atualizando painel...");
-      todosAgendamentos = dados;
-      if (typeof atualizarDashboard === "function") {
-        atualizarDashboard();
-      }
-    }
-  } catch (e) {
-    // Falha silenciosa de conexão momentânea
-  }
-}, 15000);
-
 // 2. CONTROLE DO MODAL DE PAUSA / FÉRIAS
 const btnPausarAgenda = document.getElementById("btnPausarAgenda");
 const modalPausa = document.getElementById("modalPausaAgenda");
@@ -86,3 +67,42 @@ async function removerPausa(id) {
   await fetch(`${URL_API_PAUSAS}/bloqueios/${id}`, { method: "DELETE" });
   carregarPausasAtivas();
 }
+// ============================================================
+// ATUALIZAÇÃO AUTOMÁTICA EM TEMPO REAL (A CADA 15 SEGUNDOS)
+// ============================================================
+setInterval(async () => {
+  // Só consulta se o Floyd estiver logado no painel
+  const token = sessionStorage.getItem("floyd_token") || sessionStorage.getItem("floyd_admin_token");
+  if (!token) return;
+
+  try {
+    const resposta = await fetch(`${URL_API_PAUSAS}/agendamentos`, {
+      headers: {
+        "x-admin-token": token
+      }
+    });
+
+    if (!resposta.ok) return;
+
+    const dadosNovos = await resposta.json();
+
+    if (Array.isArray(dadosNovos)) {
+      // Se entrou agendamento novo, toca o som!
+      if (typeof todosAgendamentos !== "undefined" && todosAgendamentos.length > 0 && dadosNovos.length > todosAgendamentos.length) {
+        console.log("🔔 [Admin] Novo agendamento recebido! Tocando som...");
+        if (typeof tocarSomNotificacao === "function") {
+          tocarSomNotificacao();
+        }
+      }
+
+      if (typeof todosAgendamentos !== "undefined" && dadosNovos.length !== todosAgendamentos.length) {
+        todosAgendamentos = dadosNovos;
+        if (typeof atualizarDashboard === "function") {
+          atualizarDashboard();
+        }
+      }
+    }
+  } catch (err) {
+    // Falha silenciosa de conexão
+  }
+}, 15000);
