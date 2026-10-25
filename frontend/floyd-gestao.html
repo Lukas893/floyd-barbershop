@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Floyd Barbershop — Painel Administrativo</title>
   <link rel="icon" type="image/png" href="img/icone-app.jpg">
-  <link rel="stylesheet" href="style.css?v=8">
-  <link rel="stylesheet" href="admin.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="admin.css?v=9">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +49,7 @@
 
       <div class="admin-toolbar-acoes">
         <button type="button" id="btnAbrirGestaoServicos" class="btn-secundario">Serviços e Preços</button>
+        <button type="button" id="btnAbrirHorariosAgenda" class="btn-secundario">Horários da Agenda</button>
         <button type="button" id="btnStatusWhatsApp" class="btn-secundario">WhatsApp</button>
         <button type="button" id="btnPausarAgenda" class="btn-secundario">Pausar Agenda</button>
         <button type="button" id="btnExportarCSV" class="btn-exportar-admin">Exportar PDF</button>
@@ -250,6 +251,21 @@
     </div>
   </div>
 
+  <!-- MODAL DE CONFIGURAÇÃO DE HORÁRIOS DE FUNCIONAMENTO -->
+  <div id="modalHorariosAgenda" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 520px; width: 95%; max-height: 88vh; overflow-y: auto;">
+      <h3>Horários de funcionamento</h3>
+      <p class="modal-subtitulo">Ative ou desative os horários que aparecem disponíveis no site para os clientes.</p>
+
+      <div id="gridConfigHorariosAdmin" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0;"></div>
+
+      <div class="modal-botoes" style="margin-top: 16px;">
+        <button type="button" id="btnFecharHorariosAgenda" class="btn-voltar">Cancelar</button>
+        <button type="button" id="btnSalvarHorariosAgenda" class="btn-finalizar">Salvar horários</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DE ESCOLHA DE PERÍODO DO RELATÓRIO (PDF) -->
   <div id="modalPeriodoRelatorio" class="modal-overlay" style="display: none;">
     <div class="modal-box" style="max-width: 380px;">
@@ -278,9 +294,9 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="relatorios.js?v=8"></script>
-  <script src="admin.js?v=8"></script>
-  <script src="pausas.js?v=8"></script>
+  <script src="relatorios.js?v=9"></script>
+  <script src="admin.js?v=9"></script>
+  <script src="pausas.js?v=9"></script>
 
 </body>
 </html>

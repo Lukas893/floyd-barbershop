@@ -775,7 +775,7 @@ async function carregarTabelaServicos() {
   if (!listaGestaoServicos) return;
 
   try {
-    const resposta = await fetch(`${API_URL}/servicos`);
+    const resposta = await fetch(`${API_URL}/servicos`, { cache: "no-store" });
     const servicos = await resposta.json();
 
     if (!servicos || servicos.length === 0) {
@@ -979,6 +979,123 @@ const btnExportar = document.getElementById("btnExportarCSV");
 if (btnExportar) {
   btnExportar.addEventListener("click", () => {
     exportarParaCSV(todosAgendamentos);
+  });
+}
+
+// ========================================================
+// GESTÃO DOS HORÁRIOS DE FUNCIONAMENTO DA AGENDA (PERSISTENTE)
+// ========================================================
+const GRADE_COMPLETA_HORARIOS = [
+  "07:00", "07:30", "08:00", "08:30", "09:00", "09:30",
+  "10:00", "10:30", "11:00", "11:30", "12:00", "12:30",
+  "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
+  "16:00", "16:30", "17:00", "17:30", "18:00", "18:30",
+  "19:00", "19:30", "20:00", "20:30", "21:00"
+];
+
+let horariosSelecionadosAdmin = new Set();
+
+const btnAbrirHorarios = document.getElementById("btnAbrirHorariosAgenda");
+const modalHorarios = document.getElementById("modalHorariosAgenda");
+const btnFecharHorarios = document.getElementById("btnFecharHorariosAgenda");
+const btnSalvarHorarios = document.getElementById("btnSalvarHorariosAgenda");
+const gridConfigHorarios = document.getElementById("gridConfigHorariosAdmin");
+
+async function carregarHorariosConfigAdmin() {
+  if (!gridConfigHorarios) return;
+  gridConfigHorarios.innerHTML = `<p class="loading" style="grid-column: 1 / -1;">Carregando horários...</p>`;
+
+  try {
+    const res = await fetch(`${API_URL}/configuracoes/horarios`, { cache: "no-store" });
+    const dados = await res.json();
+    const ativos = Array.isArray(dados.horariosAtivos) ? dados.horariosAtivos : [];
+    horariosSelecionadosAdmin = new Set(ativos);
+    renderizarBotoesHorariosAdmin();
+  } catch (e) {
+    gridConfigHorarios.innerHTML = `<p class="aviso" style="grid-column: 1 / -1;">Erro ao carregar horários.</p>`;
+  }
+}
+
+function renderizarBotoesHorariosAdmin() {
+  if (!gridConfigHorarios) return;
+  gridConfigHorarios.innerHTML = "";
+
+  GRADE_COMPLETA_HORARIOS.forEach(hora => {
+    const ativo = horariosSelecionadosAdmin.has(hora);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = hora;
+    btn.style.cssText = `
+      height: 36px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid ${ativo ? "var(--crimson)" : "var(--border-default)"};
+      background: ${ativo ? "rgba(229, 36, 45, 0.16)" : "var(--bg-elevated)"};
+      color: ${ativo ? "#ffffff" : "var(--text-muted)"};
+    `;
+
+    btn.addEventListener("click", () => {
+      if (horariosSelecionadosAdmin.has(hora)) {
+        horariosSelecionadosAdmin.delete(hora);
+      } else {
+        horariosSelecionadosAdmin.add(hora);
+      }
+      renderizarBotoesHorariosAdmin();
+    });
+
+    gridConfigHorarios.appendChild(btn);
+  });
+}
+
+if (btnAbrirHorarios) {
+  btnAbrirHorarios.addEventListener("click", () => {
+    if (modalHorarios) modalHorarios.style.display = "flex";
+    carregarHorariosConfigAdmin();
+  });
+}
+
+if (btnFecharHorarios) {
+  btnFecharHorarios.addEventListener("click", () => {
+    if (modalHorarios) modalHorarios.style.display = "none";
+  });
+}
+
+if (btnSalvarHorarios) {
+  btnSalvarHorarios.addEventListener("click", async () => {
+    const listaFinal = Array.from(horariosSelecionadosAdmin).sort();
+    if (listaFinal.length === 0) {
+      alert("Selecione ao menos um horário ativo.");
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/configuracoes/horarios`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-token": obterTokenAdmin()
+        },
+        body: JSON.stringify({ horariosAtivos: listaFinal })
+      });
+
+      if (res.status === 401) {
+        forcarLogoutAdmin("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      if (res.ok) {
+        alert("✅ Grade de horários salva! O site já está atualizado.");
+        if (modalHorarios) modalHorarios.style.display = "none";
+      } else {
+        alert("Erro ao salvar horários.");
+      }
+    } catch (e) {
+      alert("Erro de conexão ao salvar horários.");
+    }
   });
 }
 

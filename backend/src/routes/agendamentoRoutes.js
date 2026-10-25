@@ -3,14 +3,59 @@ import rateLimit from "express-rate-limit";
 import agendamentoController from "../controllers/agendamentoController.js";
 import Bloqueio from "../models/bloqueio.js";
 import Agendamentos from "../models/Agendamentos.js";
+import Configuracao, { HORARIOS_PADRAO_FLOYD } from "../models/Configuracao.js";
 import { enviarMensagemWhatsApp } from "../services/whatsappClient.js";
 import { protegerAdmin } from "../middlewares/authAdmin.js";
 
 const routes = express.Router();
 
+// ============================================================
+// CONFIGURAÇÃO DA GRADE DE HORÁRIOS DA BARBEARIA (PERSISTENTE NO MONGODB)
+// ============================================================
+routes.get("/configuracoes/horarios", async (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    let config = await Configuracao.findOne({ chave: "agenda_floyd" }).lean();
+    if (!config || !Array.isArray(config.horariosAtivos) || config.horariosAtivos.length === 0) {
+      return res.json({ horariosAtivos: HORARIOS_PADRAO_FLOYD });
+    }
+    res.json({ horariosAtivos: config.horariosAtivos });
+  } catch (err) {
+    res.status(500).json({ erro: err.message, horariosAtivos: HORARIOS_PADRAO_FLOYD });
+  }
+});
+
+routes.put("/configuracoes/horarios", protegerAdmin, async (req, res) => {
+  try {
+    const { horariosAtivos } = req.body;
+    if (!Array.isArray(horariosAtivos) || horariosAtivos.length === 0) {
+      return res.status(400).json({ erro: "Selecione ao menos um horário ativo para a agenda." });
+    }
+
+    const horariosOrdenados = [...new Set(horariosAtivos.map(h => String(h).trim()))]
+      .filter(h => /^\d{2}:\d{2}$/.test(h))
+      .sort((a, b) => a.localeCompare(b));
+
+    const config = await Configuracao.findOneAndUpdate(
+      { chave: "agenda_floyd" },
+      { $set: { horariosAtivos: horariosOrdenados } },
+      { upsert: true, new: true }
+    );
+
+    res.json({ sucesso: true, horariosAtivos: config.horariosAtivos });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// ============================================================
+// PAUSAS E BLOQUEIOS DE AGENDA
+// ============================================================
+
 // 1. Listar pausas ativas (público para o calendário do cliente verificar feriados/férias)
 routes.get("/bloqueios", async (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     const bloqueios = await Bloqueio.find().sort({ dataInicio: 1 });
     res.json(bloqueios);
   } catch (err) {

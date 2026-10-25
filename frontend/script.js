@@ -10,8 +10,8 @@ let todosOsServicos = [];
 let etapaAtual = 1;
 let fpCalendario = null;
 
-// Horários de funcionamento da Floyd Barbershop
-const HORARIOS_BARBEARIA = [
+// Horários de funcionamento da Floyd Barbershop (sincronizados com o painel admin)
+let HORARIOS_BARBEARIA = [
   "08:00", "08:30", "09:00", "09:30", 
   "10:00", "10:30", "11:00", "11:30", 
   "12:00", "12:30", "13:00", "13:30", 
@@ -410,7 +410,7 @@ function inicializarFiltrosEBusca() {
 
 async function carregarServicos() {
   try {
-    const resposta = await fetch(`${API_URL}/servicos`);
+    const resposta = await fetch(`${API_URL}/servicos`, { cache: "no-store" });
     const servicos = await resposta.json();
   
     todosOsServicos = servicos;
@@ -423,8 +423,8 @@ async function carregarServicos() {
       card.dataset.categoria = (servico.categoria || "cabelo").toLowerCase();
       card.dataset.nome = `${servico.nome} ${servico.descricao || ""}`;
 
-      const duracaoMin = servico.duracao || 30;
-      const precoFormatado = servico.preco.toFixed(2).replace(".", ",");
+      const duracaoMin = servico.duracao || servico.duracaoServico || 30;
+      const precoFormatado = Number(servico.preco || 0).toFixed(2).replace(".", ",");
 
       card.innerHTML = `
         <div class="card-servico-esq">
@@ -451,6 +451,11 @@ async function carregarServicos() {
       listaServicosContainer.appendChild(card);
     });
 
+    if (typeof atualizarSelecaoVisualServicos === "function") {
+      atualizarSelecaoVisualServicos();
+    }
+    atualizarTextosBotoesServico();
+    atualizarBarraResumoSelecao();
     inicializarFiltrosEBusca();
   } catch (erro) {
     listaServicosContainer.innerHTML = `<p class="aviso">Não foi possível carregar os serviços.</p>`;
@@ -491,9 +496,12 @@ dataInput.addEventListener("change", async () => {
   }
 
   try {
-    const resposta = await fetch(`${API_URL}/agendamentos/ocupado/${dataEscolhida}`);
+    const resposta = await fetch(`${API_URL}/agendamentos/ocupado/${dataEscolhida}`, { cache: "no-store" });
     const dados = await resposta.json();
     const ocupados = dados.horariosOcupados || [];
+    if (Array.isArray(dados.horariosAtivos) && dados.horariosAtivos.length > 0) {
+      HORARIOS_BARBEARIA = dados.horariosAtivos;
+    }
 
     gridHorariosContainer.innerHTML = "";
 
@@ -763,7 +771,7 @@ function mostrarMensagem(texto, tipo) {
 
 async function verificarPausaData(dataISO) {
   try {
-    const res = await fetch(`${API_URL}/bloqueios`);
+    const res = await fetch(`${API_URL}/bloqueios`, { cache: "no-store" });
     const bloqueios = await res.json();
     const avisoBox = document.getElementById("avisoPausaFloyd");
     const textoBox = document.getElementById("textoPausaFloyd");
@@ -786,5 +794,27 @@ async function verificarPausaData(dataISO) {
   }
 }
 
+async function carregarHorariosFuncionamento() {
+  try {
+    const res = await fetch(`${API_URL}/configuracoes/horarios`, { cache: "no-store" });
+    const dados = await res.json();
+    if (Array.isArray(dados.horariosAtivos) && dados.horariosAtivos.length > 0) {
+      HORARIOS_BARBEARIA = dados.horariosAtivos;
+    }
+  } catch (_) {}
+}
+
+// Atualiza automaticamente catálogo e grade quando o cliente volta para a aba do site
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    carregarServicos();
+    carregarHorariosFuncionamento();
+    if (etapaAtual === 3 && dataInput && dataInput.value) {
+      dataInput.dispatchEvent(new Event("change"));
+    }
+  }
+});
+
+carregarHorariosFuncionamento();
 carregarServicos();
 carregarDadosCliente();

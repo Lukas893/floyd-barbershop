@@ -21,10 +21,10 @@ app.use(compression());
 app.use(cors());
 app.use(express.json());
 
-// 2. FIM DO CACHE: Garante que celular e clientes sempre recebam a versão mais recente na hora
+// 2. FIM DO CACHE EM HTML/JS/CSS: Garante que celular e clientes sempre recebam a versão mais recente na hora
 app.use(express.static(path.resolve(__dirname, "../../frontend"), {
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith(".html")) {
+    if (filePath.endsWith(".html") || filePath.endsWith(".js") || filePath.endsWith(".css")) {
       res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     } else {
       res.setHeader("Cache-Control", "public, max-age=86400");
@@ -43,12 +43,14 @@ app.use(limitador);
 
 // Rota protegida do status do WhatsApp (somente admin autenticado pode ver o QR Code)
 app.get("/floyd-api/whatsapp-status", protegerAdmin, (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
   const status = obterStatusWhatsApp();
   res.json(status);
 });
 
 // Rota privada do Floyd:
 app.get("/floyd-gestao", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
   res.sendFile(path.resolve(__dirname, "../../frontend/floyd-gestao.html"));
 });
 

@@ -1,5 +1,7 @@
 import agendamento from "../models/Agendamentos.js";
 import servico from "../models/Servicos.js";
+import Bloqueio from "../models/bloqueio.js";
+import Configuracao, { HORARIOS_PADRAO_FLOYD } from "../models/Configuracao.js";
 import { enviarEmailConfirmacao } from "../services/emailService.js";
 import {
   notificarClienteWhatsApp,
@@ -29,10 +31,52 @@ function ehDomingoOuFeriadoBackend(dataStr) {
   return FERIADOS.includes(diaMes);
 }
 
+function avancarMinutos(horarioStr, minutosParaAdicionar) {
+  let [h, m] = String(horarioStr || "08:00").split(":").map(Number);
+  m += minutosParaAdicionar;
+  while (m >= 60) {
+    h += 1;
+    m -= 60;
+  }
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+async function calcularHorariosOcupadosNoDia(data) {
+  const dataBR = data.includes("-") ? data.split("-").reverse().join("/") : data;
+  const dataISO = data.includes("/") ? data.split("/").reverse().join("-") : data;
+
+  const agendamentosDoDia = await agendamento
+    .find({
+      data: { $in: [data, dataBR, dataISO] },
+      status: { $ne: "cancelado" }
+    })
+    .populate("servicos");
+
+  const horariosOcupados = [];
+
+  agendamentosDoDia.forEach(ag => {
+    const duracaoTotal = ag.servicos && ag.servicos.length > 0
+      ? ag.servicos.reduce((soma, s) => soma + (s.duracao || s.duracaoServico || 30), 0)
+      : 30;
+
+    const blocosDe30Min = Math.ceil(duracaoTotal / 30);
+
+    for (let i = 0; i < blocosDe30Min; i++) {
+      const horarioFormatado = avancarMinutos(ag.horario, i * 30);
+      if (!horariosOcupados.includes(horarioFormatado)) {
+        horariosOcupados.push(horarioFormatado);
+      }
+    }
+  });
+
+  return horariosOcupados;
+}
+
 class AgendamentoController {
   // Listar todos os agendamentos com dados completos do serviço
   static async listarAgendamentos(req, res) {
     try {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
       const { data, status } = req.query;
       const filtro = {};
 
@@ -41,7 +85,7 @@ class AgendamentoController {
 
       const listaAgendamentos = await agendamento
         .find(filtro)
-        .populate("servicos") // Popula o array com todos os serviços escolhidos
+        .populate("servicos")
         .sort({ horario: 1 });
 
       res.status(200).json(listaAgendamentos);
@@ -50,7 +94,7 @@ class AgendamentoController {
     }
   }
 
-  // Criar novo agendamento com validação de horário
+  // Criar novo agendamento com validação completa de pausa, duração e horários ocupados
   static async cadastrarAgendamento(req, res) {
     try {
       const {
@@ -80,19 +124,40 @@ class AgendamentoController {
         return res.status(400).json({ mensagem: "Selecione ao menos um serviço." });
       }
 
-      // Variação de horario ocupado:
-      const dataBR = data.includes("-") ? data.split("-").reverse().join("/") : data;
       const dataISO = data.includes("/") ? data.split("/").reverse().join("-") : data;
 
-      // Validação de horário ocupado
-      const horarioOcupado = await agendamento.findOne({
-        data: { $in: [data, dataBR, dataISO] },
-        horario,
-        status: { $ne: "cancelado" }
+      // 1. Verifica se a data está dentro de uma pausa/férias ativa configurada no painel
+      const pausaAtiva = await Bloqueio.findOne({
+        dataInicio: { $lte: dataISO },
+        dataFim: { $gte: dataISO }
       });
 
-      if (horarioOcupado) {
-        return res.status(409).json({ mensagem: "Esse horário já está reservado. Escolha outro horário." });
+      if (pausaAtiva) {
+        return res.status(409).json({
+          mensagem: `A agenda está pausada neste período (${pausaAtiva.motivo || "motivos pessoais"}). Retorno em ${pausaAtiva.dataRetorno}.`
+        });
+      }
+
+      // 2. Busca serviços cadastrados no banco para calcular duração e preço reais
+      const servicosCadastrados = await servico.find({ _id: { $in: servicosIds } });
+
+      const duracaoNovoAgendamento = servicosIds.reduce((soma, id) => {
+        const s = servicosCadastrados.find(item => item._id.toString() === id.toString());
+        return soma + (s ? (s.duracao || s.duracaoServico || 30) : 30);
+      }, 0) || 30;
+
+      const blocosNecessarios = Math.ceil(duracaoNovoAgendamento / 30);
+
+      // 3. Verifica se todos os blocos necessários estão disponíveis no dia
+      const horariosOcupados = await calcularHorariosOcupadosNoDia(data);
+
+      for (let b = 0; b < blocosNecessarios; b++) {
+        const blocoHorario = avancarMinutos(horario, b * 30);
+        if (horariosOcupados.includes(blocoHorario)) {
+          return res.status(409).json({
+            mensagem: "Esse horário (ou parte do tempo necessário para os serviços) já está reservado. Escolha outro horário."
+          });
+        }
       }
 
       const novoAgendamento = await agendamento.create({
@@ -105,9 +170,6 @@ class AgendamentoController {
         horario,
         observacoes
       });
-
-      // Buscar serviços cadastrados no banco
-      const servicosCadastrados = await servico.find({ _id: { $in: servicosIds } });
 
       // CÁLCULO COM A TAXA DE DOMINGO / FERIADO (+20%):
       const somaBase = servicosIds.reduce((soma, id) => {
@@ -217,50 +279,16 @@ class AgendamentoController {
 
   static async agendamentosDoDia(req, res) {
     try {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
       const { data } = req.params;
-      // Gera as duas variações da data (com traço e com barra) para não errar nunca:
-      const dataBR = data.includes("-") ? data.split("-").reverse().join("/") : data;
-      const dataISO = data.includes("/") ? data.split("/").reverse().join("-") : data;
+      const horariosOcupados = await calcularHorariosOcupadosNoDia(data);
 
-      const agendamentosDoDia = await agendamento
-        .find({
-          data: { $in: [data, dataBR, dataISO] },
-          status: { $ne: "cancelado" }
-        })
-        .populate("servicos");
+      let config = await Configuracao.findOne({ chave: "agenda_floyd" }).lean();
+      const horariosAtivos = (config && Array.isArray(config.horariosAtivos) && config.horariosAtivos.length > 0)
+        ? config.horariosAtivos
+        : HORARIOS_PADRAO_FLOYD;
 
-      const horariosOcupados = [];
-
-      agendamentosDoDia.forEach(ag => {
-        // Soma a duração de todo serviço selecionado
-        const duracaoTotal = ag.servicos && ag.servicos.length > 0
-          ? ag.servicos.reduce((soma, s) => soma + (s.duracao || 30), 0) : 30;
-
-        // Calcular quantos blocos de 30 minutos o serviço precisa
-        const blocosDe30Min = Math.ceil(duracaoTotal / 30);
-
-        // Pega hora e minutos de inicio
-        let [hora, minuto] = ag.horario.split(":").map(Number);
-
-        for (let i = 0; i < blocosDe30Min; i++) {
-          const hStr = String(hora).padStart(2, "0");
-          const mStr = String(minuto).padStart(2, "0");
-          const horarioFormatado = `${hStr}:${mStr}`;
-
-          if (!horariosOcupados.includes(horarioFormatado)) {
-            horariosOcupados.push(horarioFormatado);
-          }
-
-          // Avança 30 minutos para o proximo bloco
-          minuto += 30;
-          if (minuto >= 60) {
-            hora += 1;
-            minuto = 0;
-          }
-        }
-      });
-
-      res.status(200).json({ data, horariosOcupados });
+      res.status(200).json({ data, horariosOcupados, horariosAtivos });
     } catch (erro) {
       res.status(500).json({ mensagem: `${erro.message} - falha ao encontrar horário` });
     }
@@ -268,6 +296,7 @@ class AgendamentoController {
 
   static async listarAgendamentoPorId(req, res) {
     try {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
       const { id } = req.params;
       const item = await agendamento.findById(id).populate("servicos");
 
@@ -339,7 +368,6 @@ class AgendamentoController {
   }
 
   // Redireciona links diretos do WhatsApp (/agendamentos/cancelar/:id) para a tela de confirmação (/cancelar.html?id=:id)
-  // evitando que o robô de pré-visualização de links do WhatsApp cancele o agendamento sozinho!
   static cancelarPorLink = async (req, res) => {
     const { id } = req.params;
     return res.redirect(`/cancelar.html?id=${encodeURIComponent(id)}`);
