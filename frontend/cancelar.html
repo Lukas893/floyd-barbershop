@@ -3,223 +3,247 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cancelar Agendamento - Floyd Barbershop</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>Cancelar Agendamento — Floyd Barbershop</title>
+    <link rel="icon" type="image/png" href="img/icone-app.jpg">
+    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
+        .cancelar-wrapper {
+            max-width: 440px;
+            margin: 48px auto;
+            padding: 0 16px;
+        }
+        .cancelar-logo {
+            max-width: 220px;
+            width: 70%;
+            margin: 0 auto 24px;
+            display: block;
+            mix-blend-mode: lighten;
+        }
         .cancelar-container {
-            max-width: 520px;
-            margin: 60px auto;
-            background: #141414;
-            border: 1px solid rgba(229, 26, 45, 0.3);
-            border-top: 4px solid #e5242d;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-            text-align: center;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+        }
+        .cancelar-container h2 {
+            color: var(--text-primary);
+            margin-top: 0;
+            margin-bottom: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
         }
         .cancelar-detalhes {
-            background: #1c1c1c;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 8px;
-            padding: 18px;
-            margin: 20px 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin: 16px 0;
             text-align: left;
         }
         .cancelar-detalhes p {
-            margin: 8px 0;
-            color: #ccc;
+            margin: 7px 0;
+            color: var(--text-secondary);
             display: flex;
             justify-content: space-between;
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-default);
+            padding-bottom: 7px;
+            font-size: 13px;
         }
         .cancelar-detalhes p:last-child {
             border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
         }
         .btn-perigo {
-            background: #e5242d;
+            background: var(--crimson);
             color: #fff;
             border: none;
-            padding: 13px 20px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 1rem;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-weight: 500;
+            font-size: 13px;
             cursor: pointer;
             width: 100%;
-            margin-top: 10px;
-            transition: all 0.2s;
+            margin-top: 4px;
+            transition: background-color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
-        .btn-perigo:hover {
-            background: #b3131b;           
+        .btn-perigo:hover:not(:disabled) {
+            background: var(--crimson-hover);
+        }
+        .btn-perigo:disabled {
+            background: var(--bg-active);
+            color: var(--text-muted);
+            cursor: not-allowed;
         }
         .link-voltar {
-            display: inline-block;
-            margin-top: 15px;
-            color: #aaa;
+            display: block;
+            text-align: center;
+            margin-top: 14px;
+            color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 12px;
+            transition: color 0.15s ease;
         }
         .link-voltar:hover {
-            color: #fff;
+            color: var(--text-primary);
         }
         .loading-box {
-            padding: 40px 20px;
+            padding: 32px 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 14px;
+            gap: 10px;
         }
         .spinner {
-            width: 48px;
-            height: 48px;
-            border: 3px solid rgba(255, 255, 255, 0.08);
-            border-top-color: #e5242d;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-default);
+            border-top-color: var(--crimson);
             border-radius: 50%;
-            animation: girar 0.85s linear infinite;
-            box-shadow: 0 0 16px rgba(229, 36, 45, 0.45);
+            animation: girar 0.7s linear infinite;
         }
         .loading-box p {
-            color: #ffffff;
-            font-size: 1rem;
-            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
             margin: 0;
-            letter-spacing: 0.5px;
         }
         .loading-box span {
-            color: #777777;
-            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-size: 12px;
         }
         @keyframes girar {
-            to {
-                transform: rotate(360deg);
-            }
+            to { transform: rotate(360deg); }
         }
-
     </style>
 </head>
 <body>
 
-    <div class="cancelar-container">
-        <h2 style="color: #fff; margin-top: 0;">✂️ Cancelar Agendamento</h2>
+    <div class="cancelar-wrapper">
+        <img src="img/1002130483.jpg" alt="Floyd Barbershop" class="cancelar-logo">
 
-        <!-- Mensagem de carregamento -->
-         <div id="loading" class="loading-box">
-            <div class="spinner"></div>
-            <p>Localizando seu agendamento...</p>
-            <span>Aguarde um instante</span>
-         </div>
+        <div class="cancelar-container">
+            <h2>Cancelar agendamento</h2>
 
-        <!-- Bloco com os dados para o cliente confirmar o cancelamento -->
-         <div id="blocoConfirmacao" style="display: none;">
-            <p style="color: #aaa; font-size: 0.95rem;">
-                Tem certeza que deseja cancelar este horário? Esta ação liberará a vaga para outro cliente.
-            </p>
-
-            <div class="cancelar-detalhes">
-                <p><strong>Cliente:</strong> <span id="detalheNome" style="color: #fff;"></span></p>
-                <p><strong>Data:</strong> <span id="detalheData" style="color: #fff;"></span></p>
-                <p><strong>Horário:</strong> <span id="detalheHorario" style="color: #fff;"></span></p>
-                <p><strong>Status Atual:</strong> <span id="detalheStatus" style="color: #e5242d; font-weight: bold;"></span></p>
+            <div id="loading" class="loading-box">
+                <div class="spinner"></div>
+                <p>Localizando seu agendamento...</p>
+                <span>Aguarde um instante</span>
             </div>
 
-            <button type="button" id="btnConfirmarCancelamento" class="btn-perigo">
-                Sim, Cancelar Meu Horário
-            </button>
-
-            <br>
-            <a href="index.html" class="link-voltar">← Não cancelar, manter meu agendamento</a>
-            </div>
-
-            <!-- Mensagem após cancelar com sucesso-->
-             <div id="mensagemSucesso" style="display: none; padding: 20px 0;">
-                <p style="color: #2ecc71; font-size: 0.9rem; margin-bottom: 20px;">
-                    O seu horário foi liberado na agenda da barbearia.
+            <div id="blocoConfirmacao" style="display: none;">
+                <p style="color: var(--text-secondary); font-size: 13px;">
+                    Tem certeza que deseja cancelar este horário? A vaga será liberada imediatamente.
                 </p>
-                <a href="index.html" class="btn-perigo" style="display: blocl; text-decoration: none; max-width: 250px; margin: auto;">
-                    Fazer Novo Agendamento
+
+                <div class="cancelar-detalhes">
+                    <p><span>Cliente</span> <span id="detalheNome" style="color: var(--text-primary);"></span></p>
+                    <p><span>Data</span> <span id="detalheData" style="color: var(--text-primary); font-family: var(--font-mono);"></span></p>
+                    <p><span>Horário</span> <span id="detalheHorario" style="color: var(--text-primary); font-family: var(--font-mono);"></span></p>
+                    <p><span>Status</span> <span id="detalheStatus" style="color: var(--crimson); font-weight: 500; font-family: var(--font-mono); font-size: 11px;"></span></p>
+                </div>
+
+                <button type="button" id="btnConfirmarCancelamento" class="btn-perigo">
+                    Confirmar cancelamento
+                </button>
+
+                <a href="index.html" class="link-voltar">Manter agendamento e voltar</a>
+            </div>
+
+            <div id="mensagemSucesso" style="display: none; padding: 12px 0;">
+                <p style="color: var(--success); font-size: 13px; margin-bottom: 16px;">
+                    Horário cancelado e liberado na agenda.
+                </p>
+                <a href="index.html" class="btn-perigo" style="text-decoration: none;">
+                    Novo agendamento
                 </a>
-             </div>
-         </div>
+            </div>
+        </div>
+    </div>
 
-         <!-- Script que busca e cancela o backend-->
-         <script>
-            const API_URL = window.location.origin;
+    <script>
+        const API_URL = window.location.origin;
+        const parametros = new URLSearchParams(window.location.search);
+        const idAgendamento = parametros.get("id");
+        const loading = document.getElementById("loading");
+        const blocoConfirmacao = document.getElementById("blocoConfirmacao");
+        const mensagemSucesso = document.getElementById("mensagemSucesso");
+        const btnCancelar = document.getElementById("btnConfirmarCancelamento");
 
-            // Pega o id da URL
-            const parametros = new URLSearchParams(window.location.search);
-            const idAgendamento = parametros.get("id");
-            const loading = document.getElementById("loading");
-            const blocoConfirmacao = document.getElementById("blocoConfirmacao");
-            const mensagemSucesso = document.getElementById("mensagemSucesso");
-            const btnCancelar = document.getElementById("btnConfirmarCancelamento");
+        async function buscarDadosAgendamento() {
+            if (!idAgendamento) {
+                loading.innerHTML = "<p style='color: #ef4444;'>Nenhum agendamento informado no link.</p>";
+                return;
+            }
 
-            async function buscarDadosAgendamento() {
-                if (!idAgendamento) {
-                    loading.innerHTML = "<p style='color: #e5242d;'>Nenhum agendamento informado no link.</p>";
+            try {
+                const reposta = await fetch(`${API_URL}/agendamentos/${idAgendamento}`);
+
+                if (!reposta.ok) {
+                    loading.innerHTML = "<p style='color: #ef4444;'>Agendamento não encontrado.</p>";
                     return;
                 }
 
-                try {
-                    const reposta = await fetch(`${API_URL}/agendamentos/${idAgendamento}`);
+                const ag = await reposta.json();
 
-                    if (!reposta.ok) {
-                        loading.innerHTML = "<p style='color #e5242d;'>Agendamento não encontrado.</p>"
-                        return;
-                    }
-
-                    const ag = await reposta.json();
-
-                    if (ag.status === "cancelado") {
-                        loading.innerHTML = `
-                        <p style='color: #e5242d: font-weight: bold;>⚠️ Este agendamento já foi cancelado anteriormente.</p>'
-                        <a href="index.html" class="link-voltar">>← Voltar para o site</a>
-                        `;
-                        return;
-                    }
-
-                    document.getElementById("detalheNome").textContent = ag.clienteNome;
-                    document.getElementById("detalheData").textContent = ag.data;
-                    document.getElementById("detalheHorario").textContent = ag.horario;
-                    document.getElementById("detalheStatus").textContent = ag.status.toUpperCase();
-
-                    loading.style.display = "none";
-                    blocoConfirmacao.style.display = "block";
-
-                } catch (erro) {
-                    loading.innerHTML = "<p style='color #e5242d;'> Erro ao conectar com o servidor.</p>";
+                if (ag.status === "cancelado") {
+                    loading.innerHTML = `
+                    <p style="color: var(--text-secondary);">Este agendamento já foi cancelado anteriormente.</p>
+                    <a href="index.html" class="link-voltar">Voltar para o início</a>
+                    `;
+                    return;
                 }
+
+                document.getElementById("detalheNome").textContent = ag.clienteNome;
+                document.getElementById("detalheData").textContent = ag.data;
+                document.getElementById("detalheHorario").textContent = ag.horario;
+                document.getElementById("detalheStatus").textContent = ag.status.toUpperCase();
+
+                loading.style.display = "none";
+                blocoConfirmacao.style.display = "block";
+
+            } catch (erro) {
+                loading.innerHTML = "<p style='color: #ef4444;'>Erro ao conectar com o servidor.</p>";
             }
+        }
 
-            btnCancelar.addEventListener("click", async () => {
-                btnCancelar.disabled = true;
-                btnCancelar.textContent = "Cancelando...";
+        btnCancelar.addEventListener("click", async () => {
+            btnCancelar.disabled = true;
+            btnCancelar.textContent = "Cancelando...";
 
-                try {
-                    const resposta = await fetch(`${API_URL}/agendamentos/${idAgendamento}`, {
-                        method: "PUT",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ status: "cancelado" })
-                    });
+            try {
+                const resposta = await fetch(`${API_URL}/agendamentos/${idAgendamento}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: "cancelado" })
+                });
 
-                    if (resposta.ok) {
-                        blocoConfirmacao.style.display = "none";
-                        mensagemSucesso.style.display = "block";
-                    } else {
-                        alert("Não foi possível cancelar agendamento.");
-                        btnCancelar.disabled = false;
-                        btnCancelar.textContent = "Sim, Cancelar Meu Horário";
-                    }
-                } catch (err) {
-                    alert("Erro de conexão ao cancelar.");
+                if (resposta.ok) {
+                    blocoConfirmacao.style.display = "none";
+                    mensagemSucesso.style.display = "block";
+                } else {
+                    alert("Não foi possível cancelar agendamento.");
                     btnCancelar.disabled = false;
-                    btnCancelar.textContent = "Sim, Cancelar Meu Horário";
+                    btnCancelar.textContent = "Confirmar cancelamento";
                 }
-            });
+            } catch (err) {
+                alert("Erro de conexão ao cancelar.");
+                btnCancelar.disabled = false;
+                btnCancelar.textContent = "Confirmar cancelamento";
+            }
+        });
 
-            buscarDadosAgendamento();
-        </script>
+        buscarDadosAgendamento();
+    </script>
 </body>
 </html>
-    

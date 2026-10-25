@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Floyd Barbershop - Agendamento Online</title>
+  <title>Floyd Barbershop — Agendamento Online</title>
   <link rel="icon" type="image/png" href="img/icone-app.jpg">
-  <meta property="og:title" content="Floyd Barbershop - Agendamento Online">
-  <meta property="og:description" content="Agende seu corte e barba na Floyd Barbershop em Anápolis. Escolha seu horário online com facilidade!">
+  <meta property="og:title" content="Floyd Barbershop — Agendamento Online">
+  <meta property="og:description" content="Agende seu corte e barba na Floyd Barbershop em Anápolis. Escolha seu horário online com facilidade.">
   <meta property="og:image" content="https://floyd-barbershop.onrender.com/img/1002130483.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:url" content="https://floyd-barbershop.onrender.com">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="style.css">
-  <!-- Fonte moderna do Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Cinzel:wght@600;800&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <!-- Flatpickr CSS + Tema Dark -->
+  <link rel="stylesheet" href="style.css?v=7">
+  <!-- Fontes Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Flatpickr CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-  <!-- PWA (Aplicativo no Celular) -->
+  <!-- PWA -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#121212">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,196 +29,363 @@
 </head>
 <body>
 
-  <!-- Cabeçalho -->
-  <header class="header">
+  <!-- TOPO DO APP / WIZARD HEADER (ESTILO BELASIS + VERCEL) -->
+  <header class="app-header">
     <div class="container">
+      <div class="app-header-top">
+        <button type="button" id="btnVoltarEtapa" class="btn-nav-voltar" style="visibility: hidden;" aria-label="Voltar etapa">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Voltar</span>
+        </button>
+
         <img src="img/1002130483.jpg" alt="Floyd Barbershop" class="logo-img">
+
+        <a href="https://share.google/eu13UD22tafv5a0Qc" target="_blank" class="btn-nav-mapa" title="Ver localização no Google Maps">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>Mapa</span>
+        </a>
       </div>
 
-      <!-- Selos oficiais da arte -->
-      <div class="selos-container">
-        <div class="selo-item">
-          <span class="icone">📅</span>
-          <span>ATENDIMENTO COM HORÁRIO AGENDADO</span>
-        </div>
-        <div class="selo-item">
-          <span class="icone">⭐</span>
-          <span>QUALIDADE, TÉCNICA E EXCLUSIVIDADE</span>
-        </div>
-        <div class="selo-item">
-          <span class="icone">👑</span>
-          <span>EXPERIÊNCIA FLOYD</span>
-        </div>
-      </div>
+      <!-- Stepper de Navegação (4 Telas) -->
+      <nav class="wizard-stepper" aria-label="Etapas do agendamento">
+        <button type="button" class="step-pill ativo" data-step="1">
+          <span class="step-pill-num">1</span>
+          <span class="step-pill-label">Serviços</span>
+        </button>
+        <div class="step-line"></div>
+        <button type="button" class="step-pill" data-step="2" disabled>
+          <span class="step-pill-num">2</span>
+          <span class="step-pill-label">Profissional</span>
+        </button>
+        <div class="step-line"></div>
+        <button type="button" class="step-pill" data-step="3" disabled>
+          <span class="step-pill-num">3</span>
+          <span class="step-pill-label">Horário</span>
+        </button>
+        <div class="step-line"></div>
+        <button type="button" class="step-pill" data-step="4" disabled>
+          <span class="step-pill-num">4</span>
+          <span class="step-pill-label">Resumo</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container app-main">
 
-    <!-- Pergunta de Quantas Pessoas -->
-    <section class="section">
-      <h2>Quantas pessoas vão cortar?</h2>
-      <div class="contador-pessoas-container">
-        <button type="button" id="btnDiminuirPessoas" class="btn-step" disabled>-</button>
-        <div class="display-pessoas">
-          <span id="qtdPessoasTexto">1</span>
-          <span id="rotuloPessoas">Pessoa</span>
-        </div> 
-        <button type="button" id="btnAumentarPessoas" class="btn-step">+</button>
-      </div>
-      <p class="aviso-contador">Atendimento em sequência com o  Floyd.</p>
-    </section>
-    
-    <!-- ETAPA 1: Seleção de Serviços -->
-    <section class="section">
-      <h2>1. Escolha o Serviço</h2>
-
-      <!-- Container dinâmico das pessoas -->
-      <div id="container-abas-pessoas" class="abas-pessoas" style="display: none;">
-        <!-- As abas das pessoas serão inseridas aqui via JavaScript-->
+    <!-- ==================================================================
+         TELA 1: SELEÇÃO DE SERVIÇOS (/services)
+         ================================================================== -->
+    <div id="tela-etapa-1" class="wizard-screen ativa">
+      <div class="screen-title-block">
+        <h1>Selecione os serviços</h1>
+        <p>Escolha um ou mais procedimentos para o atendimento.</p>
       </div>
 
-      <!-- Campo para o nome da pessoas selecionadas -->
-       <div id="container-nome-pessoa" class="campo-nome-pessoa" style="display: none;">
-          <label for="nome-pessoa-atual">Quem vai fazer estes serviços?</label>
-          <input type="text" id="nome-pessoa-atual" placeholder="Informe o nome completo">
-          <small id="erro-nome-pessoa" class="msg-erro-campo"></small>
-       </div>
-
-      <div id="lista-servicos" class="grid-servicos">
-        <p class="loading">Carregando serviços da barbearia...</p>
-      </div>
-    </section>
-
-   <!-- ETAPA 2: Data e Horários -->
-    <section class="section">
-      <h2>2. Escolha a Data e o Horário</h2>
-
-      <div class="data-container">
-        <label for="data-agendamento">Selecione a Data:</label>
-        <input type="date" id="data-agendamento" required>
-      
-        <!-- AVISO DE TAXA DE 20% (DOMINGOS E FERIADOS DE ANÁPOLIS) -->
-        <div id="avisoTaxaEspecial" style="display: none; background: rgba(229, 9, 20, 0.12); border: 1px solid #e50914; border-radius: 8px; padding: 12px 16px; margin-top: 10px; color: #ff6b6b; font-size: 0.9rem; align-items: center; gap: 10px;">
-          <span style="font-size: 1.3rem;">⚠️</span>
-          <div>
-            <strong>Aviso (<span id="motivoTaxaTexto">Domingo</span>):</strong> Aos domingos e feriados, os serviços possuem um acréscimo de <strong>20%</strong> sobre o valor padrão.
+      <!-- Seletor compacto de quantidade de clientes -->
+      <div class="pessoas-card">
+        <div class="pessoas-row">
+          <div class="pessoas-info">
+            <span class="pessoas-titulo">Quantidade de pessoas</span>
+            <span class="aviso-contador">Atendimento em sequência</span>
+          </div>
+          <div class="contador-pessoas-container">
+            <button type="button" id="btnDiminuirPessoas" class="btn-step" disabled aria-label="Diminuir">−</button>
+            <div class="display-pessoas">
+              <span id="qtdPessoasTexto">1</span>
+              <span id="rotuloPessoas">Pessoa</span>
+            </div>
+            <button type="button" id="btnAumentarPessoas" class="btn-step" aria-label="Aumentar">+</button>
           </div>
         </div>
-      
-        <!-- AVISO DE PAUSA / FÉRIAS DO FLOYD -->
-        <div id="avisoPausaFloyd" style="display: none; background: rgba(255, 171, 0, 0.12); border: 1px solid #ffab00; border-radius: 8px; padding: 14px 18px; margin-top: 12px; color: #ffd166; font-size: 0.95rem; align-items: center; gap: 12px;">
-          <span style="font-size: 1.5rem;">🏖️</span>
+
+        <!-- Abas dinâmicas quando > 1 pessoa -->
+        <div id="container-abas-pessoas" class="abas-pessoas" style="display: none;"></div>
+
+        <!-- Nome do acompanhante -->
+        <div id="container-nome-pessoa" class="campo-nome-pessoa" style="display: none;">
+          <label for="nome-pessoa-atual">Nome deste cliente</label>
+          <input type="text" id="nome-pessoa-atual" placeholder="Digite nome e sobrenome">
+          <small id="erro-nome-pessoa" class="msg-erro-campo"></small>
+        </div>
+      </div>
+
+      <!-- Busca + Filtro de Categorias (Estilo Belasis) -->
+      <div class="servicos-controles">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="inputBuscaServico" placeholder="Pesquisar serviço...">
+        </div>
+
+        <div class="filtros-categorias" id="filtros-categorias-servicos">
+          <button type="button" class="btn-filtro-cat ativo" data-cat="todos">Todos</button>
+          <button type="button" class="btn-filtro-cat" data-cat="cabelo">Cabelo</button>
+          <button type="button" class="btn-filtro-cat" data-cat="barba">Barba</button>
+          <button type="button" class="btn-filtro-cat" data-cat="sobrancelha">Sobrancelha</button>
+          <button type="button" class="btn-filtro-cat" data-cat="quimica-estetica">Química</button>
+        </div>
+      </div>
+
+      <!-- Lista de Serviços -->
+      <div id="lista-servicos" class="grid-servicos">
+        <p class="loading">Carregando serviços...</p>
+      </div>
+    </div>
+
+    <!-- ==================================================================
+         TELA 2: SELEÇÃO DE PROFISSIONAL (/scheduling/employees)
+         ================================================================== -->
+    <div id="tela-etapa-2" class="wizard-screen">
+      <div class="screen-title-block">
+        <h1>Escolha o profissional</h1>
+        <p>Selecione o profissional para realizar o atendimento.</p>
+      </div>
+
+      <div class="lista-profissionais">
+        <!-- Card do Barbeiro Floyd -->
+        <div class="card-profissional selecionado" data-profissional="Floyd" id="cardProfissionalFloyd">
+          <div class="profissional-avatar-wrap">
+            <img src="img/icone-app.jpg" alt="Floyd" class="profissional-avatar">
+            <span class="profissional-online-dot"></span>
+          </div>
+          <div class="profissional-info">
+            <div class="profissional-nome-row">
+              <h3>Floyd</h3>
+              <span class="profissional-badge">Master Barber</span>
+            </div>
+            <p>Especialista em cortes, degradê navalhado, barboterapia e química.</p>
+          </div>
+          <div class="profissional-seta">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================================
+         TELA 3: DATA E HORÁRIO (/scheduling/date-time)
+         ================================================================== -->
+    <div id="tela-etapa-3" class="wizard-screen">
+      <div class="screen-title-block">
+        <h1>Escolha a data e o horário</h1>
+        <p>Selecione o melhor dia e horário disponível na agenda.</p>
+      </div>
+
+      <!-- Seletor de Data Estilo App (Carrossel de Dias + Calendário Completo) -->
+      <div class="data-section-box">
+        <div class="data-header-row">
+          <span class="data-mes-atual" id="labelMesAnoAgenda">Outubro</span>
+          <div class="calendario-input-wrap">
+            <input type="date" id="data-agendamento" required>
+          </div>
+        </div>
+
+        <!-- Carrossel Horizontal dos Próximos Dias -->
+        <div id="carrossel-datas" class="carrossel-datas"></div>
+
+        <!-- Aviso de taxa de domingo / feriado -->
+        <div id="avisoTaxaEspecial" class="alerta-box alerta-taxa" style="display: none;">
+          <div>
+            <strong><span id="motivoTaxaTexto">Domingo</span>:</strong> Acréscimo de <strong>20%</strong> sobre o valor padrão aos domingos e feriados.
+          </div>
+        </div>
+
+        <!-- Aviso de pausa / férias -->
+        <div id="avisoPausaFloyd" class="alerta-box alerta-pausa" style="display: none;">
           <div id="textoPausaFloyd">
             Neste dia o Floyd não irá atender por motivos pessoais.
           </div>
         </div>
       </div>
 
+      <!-- Horários Disponíveis -->
       <div class="horarios-container">
-        <label>Horários Disponíveis:</label>
+        <div class="horarios-topo">
+          <label>Horários disponíveis</label>
+          <span id="badgeDuracaoNecessaria" class="duracao-pill">Duração: 30 min</span>
+        </div>
         <div id="grid-horarios" class="grid-horarios">
           <p class="aviso">Selecione uma data acima para ver os horários livres.</p>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- ETAPA 3: Dados do Cliente -->
-    <section class="section">
-      <h2>3. Seus Dados</h2>
-      <form id="form-agendamento">
-        <div class="campo">
-          <label for="nome">Seu Nome Completo:</label>
-          <input type="text" id="nome" placeholder="Ex: Lukas Fonseca Figueiredo Macedo" required>
-          <small id="erro-nome" class="msg-erro-campo"></small>
+    <!-- ==================================================================
+         TELA 4: RESUMO E DADOS DO CLIENTE
+         ================================================================== -->
+    <div id="tela-etapa-4" class="wizard-screen">
+      <div class="screen-title-block">
+        <h1>Resumo e identificação</h1>
+        <p>Confira os detalhes da reserva e preencha seus dados.</p>
+      </div>
+
+      <!-- Card de Resumo Estilo Belasis -->
+      <div class="resumo-checkout-card">
+        <div class="resumo-checkout-header">
+          <span>Resumo do agendamento</span>
+          <button type="button" class="btn-link-alterar" id="btnAlterarServicosCheckout">Editar</button>
         </div>
 
-        <div class="campo">
-          <label for="telefone">Seu WhatsApp / Telefone:</label>
-          <input type="tel" id="telefone" placeholder="Ex: (62) 99999-9999" required>
-          <small id="erro-telefone" class="msg-erro-campo"></small>
-        </div>
-
-        <div class="campo">
-          <label for="email">Seu E-mail (para receber a confirmação):</label>
-          <input type="text" id="email" placeholder="Ex: nome@gmail.com" required>
-          <small id="erro-email" class="msg-erro-campo"></small>
-        </div>
-
-        <div class="campo">
-          <label for="observacoes">Observações (opcional):</label>
-          <input type="text" id="observacoes" placeholder="Ex: Corte na tesoura, degradê navalhado...">
-        </div>
-
-        <button type="submit" id="btn-agendar" class="btn-confirmar">Confirmar Agendamento</button>
-      </form>
-
-      <!-- Modal de confirmação de agendamento -->
-      <div id="modalConfirmacao" class="modal-overlay" style="display: none;">
-        <div class="modal-box">
-          <h3>📋 Confirmar Dados do Agendamento</h3>
-          <p class="modal-subtitulo">Por favor, confira se todas as informações estão corretas:</p>
-
-          <div class="modal-resumo">
-            <p><strong>Nome:</strong> <span id="resumoNome"></span></p>
-            <p><strong>WhatsApp:</strong> <span id="resumoTelefone"></span></p>
-            <p><strong>E-mail:</strong> <span id="resumoEmail"></span></p>
-            <p><strong>Data:</strong> <span id="resumoData"></span></p>
-            <p><strong>Horário:</strong> <span id="resumoHorario"></span></p>
-            <p><strong>Serviços:</strong> <span id="resumoServicos"></span></p>
-            <p><strong>Valor Total:</strong> <span id="resumoValor" class="destaque-preco"></span></p>
+        <div class="resumo-checkout-grid">
+          <div class="resumo-checkout-item">
+            <span class="resumo-label">Profissional</span>
+            <strong class="resumo-val" id="checkoutProfissional">Floyd</strong>
           </div>
+          <div class="resumo-checkout-item">
+            <span class="resumo-label">Data e Horário</span>
+            <strong class="resumo-val mono" id="checkoutDataHora">—</strong>
+          </div>
+        </div>
 
-          <div class="modal-botoes">
-            <button type="button" id="btnEditarAgendamento" class="btn-voltar">Editar / Corrigir</button>
-            <button type="button" id="btnConfirmarFinal" class="btn-finalizar">Sim, Tudo Certo!</button>
+        <div class="resumo-checkout-servicos" id="checkoutListaServicos"></div>
+
+        <div class="resumo-checkout-total-row">
+          <div>
+            <span class="resumo-total-label">Total estimado</span>
+            <small id="checkoutAvisoTaxa" style="display: none; color: #f59e0b; font-size: 11px;">Inclui +20% (domingo/feriado)</small>
+          </div>
+          <div class="resumo-total-Right">
+            <span class="resumo-tempo-pill" id="checkoutTempoTotal">30 min</span>
+            <strong class="resumo-preco-final" id="checkoutValorTotal">R$ 0,00</strong>
           </div>
         </div>
       </div>
-      
-      <!-- Mensagem de Confirmação ou Erro -->
+
+      <!-- Formulário de Dados do Cliente -->
+      <div class="form-checkout-card">
+        <h2 class="form-card-title">Seus dados de contato</h2>
+
+        <form id="form-agendamento">
+          <div class="campo">
+            <label for="nome">Nome completo</label>
+            <input type="text" id="nome" placeholder="Digite seu nome e sobrenome" required>
+            <small id="erro-nome" class="msg-erro-campo"></small>
+          </div>
+
+          <div class="campo">
+            <label for="telefone">WhatsApp</label>
+            <input type="tel" id="telefone" placeholder="(62) 99999-9999" required>
+            <small id="erro-telefone" class="msg-erro-campo"></small>
+          </div>
+
+          <div class="campo">
+            <label for="email">E-mail (para comprovante)</label>
+            <input type="text" id="email" placeholder="seuemail@exemplo.com" required>
+            <small id="erro-email" class="msg-erro-campo"></small>
+          </div>
+
+          <div class="campo">
+            <label for="observacoes">Observações (opcional)</label>
+            <input type="text" id="observacoes" placeholder="Ex: Corte na tesoura, degradê navalhado">
+          </div>
+
+          <button type="submit" id="btn-agendar" class="btn-confirmar">
+            Finalizar agendamento
+          </button>
+        </form>
+      </div>
+
+      <!-- Mensagem de status / Comprovante -->
       <div id="mensagem-status" class="mensagem hidden"></div>
-    </section>
+    </div>
+
+    <!-- Modal de Confirmação Final -->
+    <div id="modalConfirmacao" class="modal-overlay" style="display: none;">
+      <div class="modal-box">
+        <h3>Confirmar agendamento</h3>
+        <p class="modal-subtitulo">Verifique se seus dados estão corretos para receber a confirmação no WhatsApp.</p>
+
+        <div class="modal-resumo">
+          <p><strong>Cliente</strong> <span id="resumoNome"></span></p>
+          <p><strong>WhatsApp</strong> <span id="resumoTelefone"></span></p>
+          <p><strong>E-mail</strong> <span id="resumoEmail"></span></p>
+          <p><strong>Data</strong> <span id="resumoData" style="font-family: var(--font-mono);"></span></p>
+          <p><strong>Horário</strong> <span id="resumoHorario" style="font-family: var(--font-mono);"></span></p>
+          <p style="flex-direction: column; align-items: flex-start; gap: 6px;">
+            <strong>Serviços</strong>
+            <span id="resumoServicos"></span>
+          </p>
+          <p><strong>Total</strong> <span id="resumoValor" class="destaque-preco"></span></p>
+        </div>
+
+        <div class="modal-botoes">
+          <button type="button" id="btnEditarAgendamento" class="btn-voltar">Revisar</button>
+          <button type="button" id="btnConfirmarFinal" class="btn-finalizar">Confirmar agora</button>
+        </div>
+      </div>
+    </div>
 
   </main>
 
-  <!-- RODAPÉ FLOYD BARBERSHOP COM BOTÃO 'COMO CHEGAR' -->
-  <footer style="margin-top: 50px; padding: 30px 15px; border-top: 1px solid #222; text-align: center; color: #888; font-size: 0.9rem;">
-    <p style="margin-bottom: 12px; color: #ccc;">
-      📍 <strong>Floyd Barbershop:</strong> Rua das Araras, Qd 4, Lt 2 - St. Lago dos Buritis, Anápolis - GO
-    </p>
-    <a href="https://share.google/eu13UD22tafv5a0Qc" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; background: #181818; color: #e50914; border: 1px solid #383838; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem; transition: all 0.2s ease;">
-      🗺️ Como Chegar (Abrir no Google Maps)
-    </a>
-  </footer>
+  <!-- BARRA INFERIOR FIXA DE CONTINUAR (ESTILO BELASIS MOBILE) -->
+  <div id="barra-resumo-selecao" class="bottom-action-bar" style="display: none;">
+    <div class="container bottom-action-inner">
+      <div class="bottom-action-info">
+        <div class="bottom-action-top">
+          <strong id="resumo-subtotal-servicos">R$ 0,00</strong>
+          <span class="bottom-dot">·</span>
+          <span id="resumo-tempo-estimado">0 min</span>
+        </div>
+        <span id="resumo-qtd-servicos" class="bottom-action-sub">0 serviços selecionados</span>
+      </div>
 
-  <!-- BOTÃO FLUTUANTE DE WHATSAPP (CANTO INFERIOR DIREITO) -->
-  <a href="https://wa.me/5562994441319?text=Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20agendamento%20na%20Floyd%20Barbershop!" target="_blank" class="btn-whatsapp-flutuante" title="Falar no WhatsApp">
-    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-    </svg>
-  </a>
+      <button type="button" id="btnAvancarWizard" class="btn-avancar-wizard">
+        <span id="textoBtnAvancar">Continuar</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Rodapé Minimalista -->
+  <footer class="footer-barbershop">
+    <div class="container footer-inner">
+      <p class="footer-endereco">
+        <strong>Floyd Barbershop</strong> · Rua das Araras, Qd 4, Lt 2 — St. Lago dos Buritis, Anápolis - GO
+      </p>
+      <div class="footer-actions">
+        <a href="https://share.google/eu13UD22tafv5a0Qc" target="_blank" class="btn-como-chegar">
+          Abrir no Google Maps
+        </a>
+        <a href="https://wa.me/5562994441319?text=Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20agendamento%20na%20Floyd%20Barbershop!" target="_blank" class="btn-como-chegar">
+          Falar no WhatsApp
+        </a>
+      </div>
+    </div>
+  </footer>
 
   <!-- Flatpickr JS + Idioma Português -->
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
 
-  <!-- Script que faz a mágica do fetch com o Backend -->
-  <script src="validacoes.js"></script>
-  <script src="storage.js"></script>
-  <script src="pessoas.js"></script>
-  <script src="taxas.js"></script>
-  <script src="script.js"></script>
+  <!-- Scripts -->
+  <script src="validacoes.js?v=7"></script>
+  <script src="storage.js?v=7"></script>
+  <script src="pessoas.js?v=7"></script>
+  <script src="taxas.js?v=7"></script>
+  <script src="script.js?v=7"></script>
 
   <script>
-  // Registra o PWA se o navegador suportar
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js")
-        .then(() => console.log("PWA Floyd Barbershop pronto para instalação!"))
-        .catch((err) => console.log("Erro no PWA:", err));
-    });
-  }
-</script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js")
+          .then(() => console.log("PWA Floyd Barbershop pronto para instalação!"))
+          .catch((err) => console.log("Erro no PWA:", err));
+      });
+    }
+  </script>
 </body>
 </html>

@@ -3,34 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Floyd Barbershop - Painel Administrativo</title>
+  <title>Floyd Barbershop — Painel Administrativo</title>
   <link rel="icon" type="image/png" href="img/icone-app.jpg">
-  <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="admin.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <!-- MODAL DE BLOQUEIO / SENHA DO ADMIN -->
-  <div id="modalLoginAdmin" class="modal-overlay" style="display: flex; height: 100vh; background: #0c0c0c;">
-    <div class="modal-box" style="max-width: 380px; text-align: center;">
-      <h3 style="justify-content: center;">🔒 Acesso Restrito</h3>
-      <p class="modal-subtitulo">Painel exclusivo do barbeiro Floyd.</p>
+  <!-- MODAL DE BLOQUEIO / SENHA DO ADMIN -->
+  <div id="modalLoginAdmin" class="modal-overlay" style="display: flex; height: 100vh; background: #000000;">
+    <div class="modal-box" style="max-width: 360px; text-align: center;">
+      <img src="img/1002130483.jpg" alt="Floyd Barbershop" style="max-width: 200px; width: 100%; margin: 0 auto 16px; display: block; mix-blend-mode: lighten;">
+      <h3 style="justify-content: center;">Acesso restrito</h3>
+      <p class="modal-subtitulo">Painel de gestão da Floyd Barbershop.</p>
 
-      <form id="formLoginAdmin" style="margin-top: 15px;">
-        <div class="campo">
-          <label for="senhaAdmin" style="text-align: left;">Digite sua senha de acesso:</label>
-          <input type="password" id="senhaAdmin" placeholder="••••••••" required style="text-align: center; letter-spacing: 3px; font-size: 1.2rem;">
-          <small id="erroLogin" class="msg-erro-campo" style="display: block; text-align: center; margin-top: 8px;"></small>
+      <form id="formLoginAdmin">
+        <div class="campo" style="text-align: left;">
+          <label for="senhaAdmin">Senha de acesso</label>
+          <input type="password" id="senhaAdmin" placeholder="••••••••" required style="text-align: center; letter-spacing: 3px;">
+          <small id="erroLogin" class="msg-erro-campo" style="text-align: center;"></small>
         </div>
 
-        <button type="submit" id="btnEntrarAdmin" class="btn-confirmar" style="margin-top: 15px; padding: 12px;">
-          Desbloquear Painel
+        <button type="submit" id="btnEntrarAdmin" class="btn-confirmar">
+          Entrar no painel
         </button>
 
-        <a href="index.html" class="link-voltar" style="display: block; margin-top: 15px; font-size: 0.85rem;">
-          ← Voltar para a tela de agendamento
+        <a href="index.html" style="display: block; margin-top: 14px; font-size: 12px; color: var(--text-secondary); text-decoration: none;">
+          Voltar para agendamento
         </a>
       </form>
     </div>
@@ -39,60 +42,22 @@
   <!-- Cabeçalho do Admin -->
   <header id="painelHeader" class="header" style="display: none;">
     <div class="container">
-      <img src="img/1002130483.jpg" alt="Floyd Barbershop" class="logo-img" style="max-width: 320px;">
-      <div class="barbershop-divider">
-        <span class="linha"></span>
-        <span class="subtitulo">PAINEL DO FLOYD (CRM)</span>
-        <span class="linha"></span>
+      <img src="img/1002130483.jpg" alt="Floyd Barbershop" class="logo-img" style="max-width: 220px;">
+      <div class="header-meta">
+        <span class="status-pill"><span class="status-dot"></span> Painel de Gestão (CRM)</span>
       </div>
 
-      <!-- BOTÃO NOVO DE SERVIÇO E PREÇOS-->
-      <button type="button" id="btnAbrirGestaoServicos" class="btn-secundario" style="margin-top: 10px; margin-right: 8px;">
-      ⚙️ Serviços e Preços
-      </button>
-
-      <!-- Botão do WhatsApp-->
-      <button type="button" id="btnStatusWhatsApp" class="btn-secundario" style="margin-top: 10px; margin-right: 8px;">
-        📱 Conectar WhatsApp
-      </button>
-      
-      <!-- Botão de Bloquear Admin-->
-      <button type="button" id="btnSairAdmin" class="btn-secundario" style="margin-top: 10px; margin-right: 8px;">
-        🔒 Bloquear Painel
-        </button>
-
-      <button type="button" id="btnExportarCSV" class="btn-exportar-admin" style="margin-top: 10px;">
-        📄 Baixar Relatório (PDF)
-      </button>
-
-      <button type="button" id="btnPausarAgenda" class="btn-secundario" style="margin-top: 10px; margin-right: 8px;">
-        ⏸️ Pausar Agenda
-      </button>
+      <div class="admin-toolbar-acoes">
+        <button type="button" id="btnAbrirGestaoServicos" class="btn-secundario">Serviços e Preços</button>
+        <button type="button" id="btnStatusWhatsApp" class="btn-secundario">WhatsApp</button>
+        <button type="button" id="btnPausarAgenda" class="btn-secundario">Pausar Agenda</button>
+        <button type="button" id="btnExportarCSV" class="btn-exportar-admin">Exportar PDF</button>
+        <button type="button" id="btnSairAdmin" class="btn-secundario">Bloquear</button>
+      </div>
     </div>
   </header>
 
   <main id="painelConteudo" class="container" style="display: none;">
-
-    <!-- SEÇÃO DO GRÁFICO ESTILO CRIPTO / FINANCEIRO -->
-    <section class="section">
-      <div class="grafico-header">
-        <div>
-          <h2>📈 Evolução de Faturamento e Clientes</h2>
-          <p class="subtitulo-grafico">Histórico de desempenho e crescimento da barbearia.</p>
-        </div>
-        
-        <!-- Botões para alternar a visualização -->
-        <div class="botoes-tipo-grafico">
-          <button type="button" id="btnGraficoFaturamento" class="btn-tipo-grafico ativo">💰 Faturamento (R$)</button>
-          <button type="button" id="btnGraficoClientes" class="btn-tipo-grafico">👥 Clientes</button>
-        </div>
-      </div>
-
-      <!-- A tela onde o gráfico é desenhado -->
-      <div class="canvas-container">
-        <canvas id="graficoAdmin"></canvas>
-      </div>
-    </section>
 
     <!-- 1. CARDS DE MÉTRICAS E FATURAMENTO DO DIA -->
     <section class="admin-kpis">
@@ -114,89 +79,103 @@
       </div>
     </section>
 
-    <!-- 2. BARRA DE CONTROLE: FILTRO DE DATA E ABAS DE STATUS -->
-    <section class="section" style="padding: 18px 25px;">
-      <div class="admin-filtros-topo">
-        <div class="filtro-data-admin">
-          <label for="filtroData">📅 Filtrar por Data:</label>
-          <input type="date" id="filtroData">
-          <button type="button" id="btnVerTodos" class="btn-secundario">Ver Todas as Datas</button>
+    <!-- SEÇÃO DO GRÁFICO -->
+    <section class="section">
+      <div class="grafico-header">
+        <div>
+          <h2>Desempenho</h2>
+          <p class="subtitulo-grafico">Evolução de faturamento e volume de clientes</p>
         </div>
-
-        <button type="button" id="btnRecarregar" class="btn-atualizar" title="Atualizar dados">
-          🔄 Atualizar Lista
-        </button>
+        <div class="botoes-tipo-grafico">
+          <button type="button" id="btnGraficoFaturamento" class="btn-tipo-grafico ativo">Faturamento</button>
+          <button type="button" id="btnGraficoClientes" class="btn-tipo-grafico">Clientes</button>
+        </div>
       </div>
 
-      <!-- Abas de Status -->
+      <div class="canvas-container">
+        <canvas id="graficoAdmin"></canvas>
+      </div>
+    </section>
+
+    <!-- 2. BARRA DE CONTROLE: FILTRO DE DATA E ABAS DE STATUS -->
+    <section class="section">
+      <div class="admin-filtros-topo">
+        <div class="filtro-data-admin">
+          <label for="filtroData">Data:</label>
+          <input type="date" id="filtroData">
+          <button type="button" id="btnVerTodos" class="btn-secundario">Todas as datas</button>
+        </div>
+
+        <button type="button" id="btnRecarregar" class="btn-atualizar">Atualizar</button>
+      </div>
+
       <div class="admin-abas-status">
         <button type="button" class="aba-status ativa" data-status="todos">Todos (<span id="cont-todos">0</span>)</button>
-        <button type="button" class="aba-status" data-status="pendente">⏳ Pendentes (<span id="cont-pendente">0</span>)</button>
-        <button type="button" class="aba-status" data-status="confirmado">✅ Confirmados (<span id="cont-confirmado">0</span>)</button>
-        <button type="button" class="aba-status" data-status="concluido">✂️ Concluídos (<span id="cont-concluido">0</span>)</button>
-        <button type="button" class="aba-status" data-status="cancelado">❌ Cancelados (<span id="cont-cancelado">0</span>)</button>
+        <button type="button" class="aba-status" data-status="pendente">Pendentes (<span id="cont-pendente">0</span>)</button>
+        <button type="button" class="aba-status" data-status="confirmado">Confirmados (<span id="cont-confirmado">0</span>)</button>
+        <button type="button" class="aba-status" data-status="concluido">Concluídos (<span id="cont-concluido">0</span>)</button>
+        <button type="button" class="aba-status" data-status="cancelado">Cancelados (<span id="cont-cancelado">0</span>)</button>
       </div>
     </section>
 
     <!-- 3. LISTAGEM DOS AGENDAMENTOS -->
     <section class="section">
-      <h2 id="tituloLista">Agendamentos do Dia</h2>
+      <div class="section-header">
+        <h2 id="tituloLista">Agendamentos</h2>
+      </div>
       
       <div id="lista-agendamentos" class="admin-grid-agendamentos">
-        <p class="loading">Buscando agendamentos no banco de dados...</p>
+        <p class="loading">Buscando agendamentos...</p>
       </div>
     </section>
-  <!-- ============================================================== -->
-  <!-- MODAL PROTEGIDO: TABELA DE SERVIÇOS E PREÇOS                   -->
-  <!-- ============================================================== -->
-    <div id="modalGestaoServicos" class="modal-overlay" style="display: none; height: 100vh; background-color: rgba(0,0,0,0.88); backdrop-filter: blur(6px);">
-      <div class="modal-box" style="max-width: 850px; width: 95%; max-height: 88vh; overflow-y: auto; padding: 25px; border-top: 4px solid #e5242d;">   
-        <div class="admin-servicos-header" style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 15px; margin-bottom: 20px;">
+
+    <!-- MODAL: TABELA DE SERVIÇOS E PREÇOS -->
+    <div id="modalGestaoServicos" class="modal-overlay" style="display: none;">
+      <div class="modal-box" style="max-width: 820px; width: 95%; max-height: 88vh; overflow-y: auto;">   
+        <div class="admin-servicos-header" style="border-bottom: 1px solid var(--border-default); padding-bottom: 14px;">
           <div>
-            <h2 style="margin: 0; color: #fff; font-size: 1.3rem;">⚙️ Tabela de Serviços e Preços</h2>
-            <p class="subtitulo-grafico">Altere preços, durações ou cadastre novos serviços da barbearia.</p>
+            <h3>Serviços e Preços</h3>
+            <p class="subtitulo-grafico" style="margin: 0;">Gerencie o catálogo de procedimentos da barbearia.</p>
           </div>
 
-          <div style="display: flex; gap: 10px;">
-            <button type="button" id="btnAbrirModalNovoServico" class="btn-novo-servico">➕ Novo Serviço</button>
-            <button type="button" id="btnFecharGestaoServicos" class="btn-voltar">Fechar</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="btnAbrirModalNovoServico" class="btn-novo-servico">Novo serviço</button>
+            <button type="button" id="btnFecharGestaoServicos" class="btn-secundario">Fechar</button>
           </div>
+        </div>
+
+        <div id="lista-gestao-servicos" class="admin-grid-gestao-servicos">
+          <p class="loading">Carregando catálogo...</p>
+        </div>
+      </div>
     </div>
 
-    <!-- Grade com os 13 cards de edição rápida: -->
-    <div id="lista-gestao-servicos" class="admin-grid-gestao-servicos">
-      <p class="loading">Carregando tabela de preços...</p>
-    </div>
-
-  </div>
-</div>
-
-    <!-- MODAL PARA CADASTRAR NOVO SERVIÇO -->
-    <div id="modalNovoServico" class="modal-overlay" style="display: none; height: 100vh; background-color: rgba(0,0,0,0.85); backdrop-filter: blur(5px);">
-      <div class="modal-box" style="max-width: 440px;">
-        <h3>✂️ Cadastrar Novo Serviço</h3>
-        <p class="modal-subtitulo">Preencha os dados do novo corte ou procedimento.</p>
+    <!-- MODAL: CADASTRAR NOVO SERVIÇO -->
+    <div id="modalNovoServico" class="modal-overlay" style="display: none;">
+      <div class="modal-box" style="max-width: 420px;">
+        <h3>Novo serviço</h3>
+        <p class="modal-subtitulo">Preencha os dados do procedimento.</p>
 
         <form id="formNovoServico">
           <div class="campo">
-            <label for="novoNomeServico">Nome do Serviço:</label>
-            <input type="text" id="novoNomeServico" placeholder="Ex: Barboterapia Premium" required>
+            <label for="novoNomeServico">Nome</label>
+            <input type="text" id="novoNomeServico" placeholder="Ex: Barboterapia" required>
           </div>
 
           <div style="display: flex; gap: 10px;">
             <div class="campo" style="flex: 1;">
-              <label for="novoPrecoServico">Preço (R$):</label>
-              <input type="number" id="novoPrecoServico" step="0.50" placeholder="Ex: 60.00" required>
+              <label for="novoPrecoServico">Preço (R$)</label>
+              <input type="number" id="novoPrecoServico" step="0.50" placeholder="50.00" required>
             </div>
             <div class="campo" style="flex: 1;">
-              <label for="novaDuracaoServico">Duração (min):</label>
-              <input type="number" id="novaDuracaoServico" step="5" placeholder="Ex: 30" required>
+              <label for="novaDuracaoServico">Duração (min)</label>
+              <input type="number" id="novaDuracaoServico" step="5" placeholder="30" required>
             </div>
           </div>
 
           <div class="campo">
-            <label for="novaCategoriaServico">Categoria:</label>
-            <select id="novaCategoriaServico" style="width: 100%; background: #1f1f1f; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 12px; color: #fff; font-family: inherit;">
+            <label for="novaCategoriaServico">Categoria</label>
+            <select id="novaCategoriaServico">
               <option value="cabelo">Cabelo</option>
               <option value="barba">Barba</option>
               <option value="sobrancelha">Sobrancelha</option>
@@ -206,13 +185,13 @@
           </div>
 
           <div class="campo">
-            <label for="novaDescricaoServico">Descrição rápida:</label>
-            <input type="text" id="novaDescricaoServico" placeholder="Ex: Acabamento fino com toalha quente">
+            <label for="novaDescricaoServico">Descrição</label>
+            <input type="text" id="novaDescricaoServico" placeholder="Acabamento fino com toalha quente">
           </div>
 
-          <div class="modal-botoes" style="margin-top: 20px;">
+          <div class="modal-botoes" style="margin-top: 16px;">
             <button type="button" id="btnCancelarNovoServico" class="btn-voltar">Cancelar</button>
-            <button type="submit" class="btn-finalizar">Salvar Serviço</button>
+            <button type="submit" class="btn-finalizar">Salvar</button>
           </div>
         </form>
       </div>
@@ -220,80 +199,88 @@
 
   </main>
 
-  <!-- COLE ESTE MODAL AQUI (logo antes do script): -->
-  <div id="modalQrWhatsApp" class="modal-overlay" style="display: none; height: 100vh; background-color: rgba(0,0,0,0.85); backdrop-filter: blur(5px);">
-    <div class="modal-box" style="max-width: 420px; text-align: center;">
-      <h3 style="justify-content: center;">📱 WhatsApp da Barbearia</h3>
-      <p class="modal-subtitulo">Aparelhos conectados > Conectar um aparelho</p>
+  <!-- MODAL QR WHATSAPP -->
+  <div id="modalQrWhatsApp" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 380px; text-align: center;">
+      <h3>Conexão WhatsApp</h3>
+      <p class="modal-subtitulo">Aparelhos conectados &gt; Conectar um aparelho</p>
 
       <div id="conteudoQrModal" style="padding: 10px 0;">
-        <div class="spinner" style="margin: 20px auto;"></div>
-        <p style="color: #aaa; font-size: 0.9rem;">Carregando status do WhatsApp...</p>
+        <p style="color: var(--text-secondary); font-size: 13px;">Verificando status...</p>
       </div>
 
-      <button type="button" id="btnFecharModalQr" class="btn-voltar" style="width: 100%; margin-top: 15px;">
-        Fechar Janela
+      <button type="button" id="btnFecharModalQr" class="btn-voltar" style="width: 100%; margin-top: 12px;">
+        Fechar
       </button>
     </div>
   </div>
 
-  <!-- MODAL DE PAUSAR AGENDA / FÉRIAS -->
-<div id="modalPausaAgenda" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
-  <div style="background: #181818; border: 1px solid #333; border-radius: 12px; width: 100%; max-width: 450px; padding: 25px; color: #fff;">
-    <h3 style="color: #e50914; margin-top: 0;">⏸️ Pausar Agendamentos (Viagem/Férias)</h3>
-    <p style="color: #aaa; font-size: 0.85rem; margin-bottom: 20px;">Bloqueie dias para que ninguém consiga marcar horários.</p>
-    
-    <label style="font-size: 0.85rem; color: #ccc;">Data de Início da Pausa:</label>
-    <input type="date" id="pausaDataInicio" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; margin: 6px 0 15px 0;">
-    
-    <label style="font-size: 0.85rem; color: #ccc;">Data de Término da Pausa:</label>
-    <input type="date" id="pausaDataFim" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; margin: 6px 0 15px 0;">
-    
-    <label style="font-size: 0.85rem; color: #ccc;">Data que voltará a cortar (ex: 28/10/2026):</label>
-    <input type="text" id="pausaDataRetorno" placeholder="Ex: 28/10/2026" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; margin: 6px 0 15px 0;">
+  <!-- MODAL DE PAUSAR AGENDA -->
+  <div id="modalPausaAgenda" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 420px;">
+      <h3>Pausar agendamentos</h3>
+      <p class="modal-subtitulo">Bloqueie períodos de férias ou ausências.</p>
+      
+      <div class="campo">
+        <label>Início da pausa</label>
+        <input type="date" id="pausaDataInicio">
+      </div>
+      
+      <div class="campo">
+        <label>Término da pausa</label>
+        <input type="date" id="pausaDataFim">
+      </div>
+      
+      <div class="campo">
+        <label>Data de retorno (ex: 28/10/2026)</label>
+        <input type="text" id="pausaDataRetorno" placeholder="28/10/2026">
+      </div>
 
-    <label style="font-size: 0.85rem; color: #ccc;">Motivo (Opcional):</label>
-    <input type="text" id="pausaMotivo" placeholder="Ex: Viagem pessoal" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; margin: 6px 0 20px 0;">
+      <div class="campo">
+        <label>Motivo (opcional)</label>
+        <input type="text" id="pausaMotivo" placeholder="Viagem pessoal">
+      </div>
 
-    <div style="display: flex; gap: 10px; justify-content: flex-end;">
-      <button type="button" onclick="fecharModalPausa()" style="padding: 10px 18px; background: #333; color: #fff; border: none; border-radius: 6px; cursor: pointer;">Cancelar</button>
-      <button type="button" onclick="salvarPausaAgenda()" style="padding: 10px 18px; background: #e50914; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Salvar Pausa</button>
+      <div class="modal-botoes" style="margin-top: 16px;">
+        <button type="button" onclick="fecharModalPausa()" class="btn-voltar">Cancelar</button>
+        <button type="button" onclick="salvarPausaAgenda()" class="btn-finalizar">Salvar pausa</button>
+      </div>
+
+      <div id="listaPausasAtivas" style="margin-top: 16px; border-top: 1px solid var(--border-default); padding-top: 12px; font-size: 12px;"></div>
     </div>
-
-    <div id="listaPausasAtivas" style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px; font-size: 0.85rem;"></div>
   </div>
-</div>
-<!-- MODAL DE ESCOLHA DE PERÍODO DO RELATÓRIO (PDF) -->
-<div id="modalPeriodoRelatorio" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
-  <div style="background: #181818; border: 1px solid #333; border-radius: 12px; width: 100%; max-width: 420px; padding: 25px; color: #fff; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
-    <h3 style="color: #e50914; margin-top: 0; margin-bottom: 8px;">📊 Relatório Oficial em PDF</h3>
-    <p style="color: #aaa; font-size: 0.85rem; margin-bottom: 22px;">Selecione o período que deseja exportar:</p>
 
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
-      <button type="button" onclick="confirmarExportacaoPeriodo(7)" style="padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#444'">
-        📅 Últimos 7 Dias (1 Semana)
-      </button>
-      <button type="button" onclick="confirmarExportacaoPeriodo(15)" style="padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#444'">
-        📅 Últimos 15 Dias (2 Semanas)
-      </button>
-      <button type="button" onclick="confirmarExportacaoPeriodo(30)" style="padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#444'">
-        📅 Últimos 30 Dias (1 Mês)
-      </button>
-      <button type="button" onclick="confirmarExportacaoPeriodo(0)" style="padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#444'">
-        📋 Todos os Agendamentos (Completo)
+  <!-- MODAL DE ESCOLHA DE PERÍODO DO RELATÓRIO (PDF) -->
+  <div id="modalPeriodoRelatorio" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="max-width: 380px;">
+      <h3>Exportar relatório PDF</h3>
+      <p class="modal-subtitulo">Selecione o período desejado.</p>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+        <button type="button" onclick="confirmarExportacaoPeriodo(7)" class="btn-secundario" style="justify-content: center; height: 38px;">
+          Últimos 7 dias
+        </button>
+        <button type="button" onclick="confirmarExportacaoPeriodo(15)" class="btn-secundario" style="justify-content: center; height: 38px;">
+          Últimos 15 dias
+        </button>
+        <button type="button" onclick="confirmarExportacaoPeriodo(30)" class="btn-secundario" style="justify-content: center; height: 38px;">
+          Últimos 30 dias
+        </button>
+        <button type="button" onclick="confirmarExportacaoPeriodo(0)" class="btn-secundario" style="justify-content: center; height: 38px;">
+          Histórico completo
+        </button>
+      </div>
+
+      <button type="button" onclick="fecharModalPeriodo()" class="btn-voltar" style="width: 100%;">
+        Cancelar
       </button>
     </div>
-
-    <button type="button" onclick="fecharModalPeriodo()" style="width: 100%; padding: 10px; background: transparent; color: #888; border: 1px solid #333; border-radius: 6px; cursor: pointer;">
-      Cancelar
-    </button>
   </div>
-</div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="relatorios.js"></script>
-  <script src="admin.js"></script>
-  <script src="pausas.js"></script>
+  <script src="relatorios.js?v=6"></script>
+  <script src="admin.js?v=6"></script>
+  <script src="pausas.js?v=6"></script>
 
 </body>
 </html>
