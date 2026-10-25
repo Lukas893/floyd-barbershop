@@ -3,7 +3,8 @@ import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
 import compression from "compression";
-import { obterQrCodeAtual } from "./services/whatsappClient.js";
+import { obterStatusWhatsApp } from "./services/whatsappClient.js";
+import { protegerAdmin } from "./middlewares/authAdmin.js";
 import agendamentoRoutes from "./routes/agendamentoRoutes.js";
 import servicoRoutes from "./routes/servicoRoutes.js";
 import rateLimit from "express-rate-limit";
@@ -16,19 +17,11 @@ const app = express();
 // 1. OBRIGATÓRIO NO RENDER: identifica os IPs reais atrás do proxy
 app.set("trust proxy", 1);
 
-// 2. Limitador geral de requisições por IP
-const limitador = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: { erro: "Muitas requisições vindas deste dispositivo. Tente novamente em alguns minutos." }
-});
-
-app.use(limitador);
 app.use(compression());
 app.use(cors());
 app.use(express.json());
 
-// 3. FIM DO CACHE: Garante que celular e clientes sempre recebam a versão mais recente na hora
+// 2. FIM DO CACHE: Garante que celular e clientes sempre recebam a versão mais recente na hora
 app.use(express.static(path.resolve(__dirname, "../../frontend"), {
   setHeaders: (res, filePath) => {
     if (filePath.endsWith(".html")) {
@@ -38,15 +31,20 @@ app.use(express.static(path.resolve(__dirname, "../../frontend"), {
     }
   }
 }));
-// Rota camuflada do status do WhatsApp (sem expor /admin/)
-app.get("/floyd-api/whatsapp-status", (req, res) => {
-  const qr = obterQrCodeAtual();
 
-  if (!qr) {
-    return res.json({ conectado: true, qr: null });
-  }
+// 3. Limitador geral de requisições de API por IP
+const limitador = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 600,
+  message: { erro: "Muitas requisições vindas deste dispositivo. Tente novamente em alguns minutos." }
+});
 
-  res.json({ conectado: false, qr: qr });
+app.use(limitador);
+
+// Rota protegida do status do WhatsApp (somente admin autenticado pode ver o QR Code)
+app.get("/floyd-api/whatsapp-status", protegerAdmin, (req, res) => {
+  const status = obterStatusWhatsApp();
+  res.json(status);
 });
 
 // Rota privada do Floyd:

@@ -1,3 +1,12 @@
+function escaparHtmlRelatorio(valor) {
+  return String(valor ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // Converte data e hora para ordenação cronológica
 function converterParaTimestamp(dataStr, horarioStr = "00:00") {
   if (!dataStr) return 0;
@@ -47,7 +56,8 @@ function gerarPDFPorDias(listaAgendamentos, diasLimite) {
       if (diasLimite === 0) return true; // Opção 0: Todos
       const tempoItem = converterParaTimestamp(item.data, item.horario);
       const diferencaDias = (agora - tempoItem) / (1000 * 60 * 60 * 24);
-      return diferencaDias >= 0 && diferencaDias <= diasLimite;
+      // Inclui agendamentos dos últimos X dias e também os de hoje/futuros próximos
+      return diferencaDias <= diasLimite && diferencaDias >= -30;
     })
     .sort((a, b) => {
       return converterParaTimestamp(a.data, a.horario) - converterParaTimestamp(b.data, b.horario);
@@ -74,8 +84,8 @@ function gerarPDFPorDias(listaAgendamentos, diasLimite) {
   let tabelaLinhas = "";
 
   ordenados.forEach((item, index) => {
-    const servicosNomes = Array.isArray(item.servicos) 
-      ? item.servicos.map(s => s.nome || "Serviço").join(" + ") 
+    const servicosNomes = Array.isArray(item.servicos)
+      ? item.servicos.map(s => escaparHtmlRelatorio(s.nome || "Serviço")).join(" + ")
       : "Serviço";
 
     let valorItem = 0;
@@ -93,7 +103,7 @@ function gerarPDFPorDias(listaAgendamentos, diasLimite) {
     else [ano, mes, dia] = d.split("-").map(Number);
     const dObj = new Date(ano, mes - 1, dia, 12, 0, 0);
     const ehDom = dObj.getDay() === 0;
-    const feriadosAnap = ["01/01","21/04","01/05","26/07","31/07","07/09","12/10","02/11","15/11","20/11","25/12"];
+    const feriadosAnap = ["01/01", "21/04", "01/05", "26/07", "31/07", "07/09", "12/10", "02/11", "15/11", "20/11", "25/12"];
     const diaMes = `${String(dia).padStart(2, "0")}/${String(mes).padStart(2, "0")}`;
     if (ehDom || feriadosAnap.includes(diaMes)) {
       valorItem = Number((valorItem * 1.20).toFixed(2));
@@ -105,18 +115,20 @@ function gerarPDFPorDias(listaAgendamentos, diasLimite) {
     }
 
     const fundoLinha = index % 2 === 0 ? "#181818" : "#202020";
-    const corStatus = item.status === "cancelado" 
-      ? "#ff4d4d" 
+    const corStatus = item.status === "cancelado"
+      ? "#ff4d4d"
       : (item.status === "concluido" ? "#3d94ff" : "#00e676");
+
+    const dataExibicao = d.includes("-") ? d.split("-").reverse().join("/") : (d || "-");
 
     tabelaLinhas += `
       <tr style="background-color: ${fundoLinha}; border-bottom: 1px solid #282828;">
-        <td style="padding: 6px 8px; text-align: center; font-size: 11px; color: #ccc;">${item.data || "-"}</td>
-        <td style="padding: 6px 8px; text-align: center; font-size: 11px; font-weight: bold; color: #fff;">${item.horario || "-"}</td>
-        <td style="padding: 6px 8px; font-size: 11.5px; color: #ffffff;"><strong>${item.clienteNome || "-"}</strong></td>
-        <td style="padding: 6px 8px; text-align: center; font-size: 11px; color: #aaa;">${item.clienteTelefone || "-"}</td>
+        <td style="padding: 6px 8px; text-align: center; font-size: 11px; color: #ccc;">${escaparHtmlRelatorio(dataExibicao)}</td>
+        <td style="padding: 6px 8px; text-align: center; font-size: 11px; font-weight: bold; color: #fff;">${escaparHtmlRelatorio(item.horario || "-")}</td>
+        <td style="padding: 6px 8px; font-size: 11.5px; color: #ffffff;"><strong>${escaparHtmlRelatorio(item.clienteNome || "-")}</strong></td>
+        <td style="padding: 6px 8px; text-align: center; font-size: 11px; color: #aaa;">${escaparHtmlRelatorio(item.clienteTelefone || "-")}</td>
         <td style="padding: 6px 8px; font-size: 11px; color: #ccc;">${servicosNomes}</td>
-        <td style="padding: 6px 8px; text-align: center; font-weight: bold; color: ${corStatus}; font-size: 10.5px;">${item.status ? item.status.toUpperCase() : "-"}</td>
+        <td style="padding: 6px 8px; text-align: center; font-weight: bold; color: ${corStatus}; font-size: 10.5px;">${escaparHtmlRelatorio(item.status ? item.status.toUpperCase() : "-")}</td>
         <td style="padding: 6px 8px; text-align: right; font-weight: bold; font-size: 11.5px; color: #ffffff;">R$ ${valorItem.toFixed(2).replace(".", ",")}</td>
       </tr>
     `;

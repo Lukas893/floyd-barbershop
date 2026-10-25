@@ -10,6 +10,7 @@ import mongoose from "mongoose";
 
 let sock = null;
 let qrCodeAtual = null; // Guarda o QR Code na memória para o painel /qr
+let whatsappConectado = false;
 
 // =========================================================================
 // ADAPTADOR: Salva e Lê as credenciais do WhatsApp direto no MongoDB Atlas
@@ -110,11 +111,12 @@ export async function iniciarWhatsApp() {
   sock.ev.on("creds.update", saveCreds);
 
   // Evento de atualização de conexão
-  sock.ev.on("connection.update", (update) => {
+  sock.ev.on("connection.update", async (update) => {
     const { connection, lastDisconnect, qr } = update;
 
     // 1. Gera o QR Code e guarda na memória para o painel do Floyd
     if (qr) {
+      whatsappConectado = false;
       qrCodeAtual = qr;
       console.log("\n📱 ESCANEIE O QR CODE NO PAINEL DO ADMIN:\n");
       qrcode.generate(qr, { small: true });
@@ -122,12 +124,14 @@ export async function iniciarWhatsApp() {
 
     // 2. Conectou com sucesso:
     if (connection === "open") {
+      whatsappConectado = true;
       qrCodeAtual = null; // Limpa o QR Code da memória
       console.log("\n✅ [WhatsApp] Sessão permanente ativa e conectada ao MongoDB Atlas!\n");
     }
 
     // 3. Se a conexão oscilar, aguarda 5 segundos e reconecta usando as chaves do banco:
     if (connection === "close") {
+      whatsappConectado = false;
       const statusCode = lastDisconnect?.error?.output?.statusCode;
       const deveReconectar = statusCode !== DisconnectReason.loggedOut;
 
@@ -139,7 +143,13 @@ export async function iniciarWhatsApp() {
           iniciarWhatsApp();
         }, 5000);
       } else {
-        console.log("❌ [WhatsApp] Desconectado no celular (Logged out). Será necessário ler um novo QR Code.");
+        console.log("❌ [WhatsApp] Desconectado no celular (Logged out). Limpando sessão antiga e gerando novo QR Code...");
+        try {
+          await mongoose.connection.collection("whatsapp_auth").deleteMany({});
+        } catch (_) {}
+        setTimeout(() => {
+          iniciarWhatsApp();
+        }, 3000);
       }
     }
   });
@@ -148,6 +158,13 @@ export async function iniciarWhatsApp() {
 // Exporta o QR Code atual para a rota da tela do admin
 export function obterQrCodeAtual() {
   return qrCodeAtual;
+}
+
+export function obterStatusWhatsApp() {
+  return {
+    conectado: whatsappConectado,
+    qr: qrCodeAtual
+  };
 }
 
 // Função de envio individual com resolução automática de 9º dígito

@@ -4,13 +4,28 @@ import agendamentoController from "../controllers/agendamentoController.js";
 import Bloqueio from "../models/bloqueio.js";
 import Agendamentos from "../models/Agendamentos.js";
 import { enviarMensagemWhatsApp } from "../services/whatsappClient.js";
+import { protegerAdmin } from "../middlewares/authAdmin.js";
 
 const routes = express.Router();
 
-// 2. Criar pausa com cancelamento e notificação automática no WhatsApp
-routes.post("/bloqueios", async (req, res) => {
+// 1. Listar pausas ativas (público para o calendário do cliente verificar feriados/férias)
+routes.get("/bloqueios", async (req, res) => {
+  try {
+    const bloqueios = await Bloqueio.find().sort({ dataInicio: 1 });
+    res.json(bloqueios);
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// 2. Criar pausa com cancelamento e notificação automática no WhatsApp (PROTEGIDO ADMIN)
+routes.post("/bloqueios", protegerAdmin, async (req, res) => {
   try {
     const { dataInicio, dataFim, motivo, dataRetorno } = req.body;
+    if (!dataInicio || !dataFim || !dataRetorno) {
+      return res.status(400).json({ erro: "Informe data de início, fim e retorno." });
+    }
+
     const novo = await Bloqueio.create({ dataInicio, dataFim, motivo, dataRetorno });
 
     // Gera lista com todas as datas do período em ISO e BR
@@ -53,17 +68,8 @@ routes.post("/bloqueios", async (req, res) => {
   }
 });
 
-// 1. Listar pausas ativas
-routes.get("/bloqueios", async (req, res) => {
-  try {
-    const bloqueios = await Bloqueio.find().sort({ dataInicio: 1 });
-    res.json(bloqueios);
-  } catch (err) {
-    res.status(500).json({ erro: err.message });
-  }
-});
-// 3. Remover pausa
-routes.delete("/bloqueios/:id", async (req, res) => {
+// 3. Remover pausa (PROTEGIDO ADMIN)
+routes.delete("/bloqueios/:id", protegerAdmin, async (req, res) => {
   try {
     await Bloqueio.findByIdAndDelete(req.params.id);
     res.json({ sucesso: true });
@@ -79,27 +85,16 @@ const limitadorLoginAdmin = rateLimit({
   message: { mensagem: "Muitas tentativas com senha incorreta. Tente novamente após 15 minutos." }
 });
 
-// MIDDLEWARE DE BLINDAGEM: só entrega dados se o header tiver a senha/token do admin
-function protegerAdmin(req, res, next) {
-  const token = req.headers["x-admin-token"];
-  const senhaCorreta = (process.env.ADMIN_PASSWORD || "lucky2520880").trim();
-
-  if (token && token.trim() === senhaCorreta) {
-    return next();
-  }
-
-  return res.status(401).json({ erro: "Acesso negado. Autentique-se no painel administrativo." });
-}
-
-// Rotas protegidas (só o seu painel logado acessa):
+// Rotas protegidas (só o painel logado acessa):
 routes.get("/agendamentos", protegerAdmin, agendamentoController.listarAgendamentos);
 routes.put("/agendamentos/:id", protegerAdmin, agendamentoController.atualizarStatus);
 
-// Rotas públicas do cliente (agendar, ver horários ocupados e link de cancelamento):
+// Rotas públicas do cliente (agendar, ver horários ocupados e cancelamento seguro):
 routes.post("/agendamentos", agendamentoController.cadastrarAgendamento);
 routes.get("/agendamentos/ocupado/:data", agendamentoController.agendamentosDoDia);
-routes.get("/agendamentos/:id", agendamentoController.listarAgendamentoPorId);
 routes.get("/agendamentos/cancelar/:id", agendamentoController.cancelarPorLink);
+routes.post("/agendamentos/:id/cancelar", agendamentoController.cancelarPeloCliente);
+routes.get("/agendamentos/:id", agendamentoController.listarAgendamentoPorId);
 
 // ROTA CAMUFLADA COM RATE LIMITER ATIVADO:
 routes.post("/floyd-api/login", limitadorLoginAdmin, agendamentoController.loginAdmin);

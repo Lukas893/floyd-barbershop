@@ -11,6 +11,14 @@ const agendamentoSchema = new mongoose.Schema(
       type: String,
       required: [true, "O telefone do cliente é obrigatório."]
     },
+    clienteEmail: {
+      type: String,
+      default: ""
+    },
+    detalhesPessoas: {
+      type: Array,
+      default: []
+    },
     servicos: [
       {
         type: mongoose.Schema.Types.ObjectId,

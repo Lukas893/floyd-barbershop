@@ -1,8 +1,14 @@
 import agendamento from "../models/Agendamentos.js";
 import servico from "../models/Servicos.js";
 import { enviarEmailConfirmacao } from "../services/emailService.js";
-import { notificarClienteWhatsApp, notificarBarbeiroWhatsApp, notificarCancelamentoWhatsApp, notificarAprovacaoWhatsApp } from "../services/whatsappService.js";
+import {
+  notificarClienteWhatsApp,
+  notificarBarbeiroWhatsApp,
+  notificarCancelamentoWhatsApp,
+  notificarAprovacaoWhatsApp
+} from "../services/whatsappService.js";
 import { gerarLinkGoogleCalendar } from "../utils/googleCalendarHelper.js";
+import { gerarTokenAdmin, validarTokenAdmin } from "../middlewares/authAdmin.js";
 
 function ehDomingoOuFeriadoBackend(dataStr) {
   if (!dataStr) return false;
@@ -23,9 +29,9 @@ function ehDomingoOuFeriadoBackend(dataStr) {
   return FERIADOS.includes(diaMes);
 }
 
-class AgendamentoController{
-    // Listar todos os agendamentos com dados completos do serviço
-    static async listarAgendamentos(req, res) {
+class AgendamentoController {
+  // Listar todos os agendamentos com dados completos do serviço
+  static async listarAgendamentos(req, res) {
     try {
       const { data, status } = req.query;
       const filtro = {};
@@ -43,19 +49,21 @@ class AgendamentoController{
       res.status(500).json({ mensagem: `${erro.message} - falha na requisição` });
     }
   }
-    // Criar novo agendamento com validação de horário
-    static async cadastrarAgendamento(req, res) {
+
+  // Criar novo agendamento com validação de horário
+  static async cadastrarAgendamento(req, res) {
     try {
-      const { clienteNome,
-              clienteTelefone, 
-              clienteEmail, 
-              servicos: servicosIds,
-              data, 
-              horario, 
-              observacoes,
-              detalhePessoas,
-              detalhesPessoas          
-            } = req.body;
+      const {
+        clienteNome,
+        clienteTelefone,
+        clienteEmail,
+        servicos: servicosIds,
+        data,
+        horario,
+        observacoes,
+        detalhePessoas,
+        detalhesPessoas
+      } = req.body;
 
       // --- VALIDAÇÃO DO NÚMERO ---
       let numLimpo = String(clienteTelefone || "").replace(/\D/g, "");
@@ -65,7 +73,7 @@ class AgendamentoController{
         return res.status(400).json({ erro: "Número de telefone inválido. Informe DDD + Número completo." });
       }
 
-        const listaPessoas = detalhePessoas || detalhesPessoas || [];
+      const listaPessoas = detalhePessoas || detalhesPessoas || [];
 
       // Validação: precisa escolher ao menos 1 serviço
       if (!servicosIds || servicosIds.length === 0) {
@@ -78,7 +86,7 @@ class AgendamentoController{
 
       // Validação de horário ocupado
       const horarioOcupado = await agendamento.findOne({
-        data: { $in: [data, dataBR, dataISO]} ,
+        data: { $in: [data, dataBR, dataISO] },
         horario,
         status: { $ne: "cancelado" }
       });
@@ -90,15 +98,16 @@ class AgendamentoController{
       const novoAgendamento = await agendamento.create({
         clienteNome,
         clienteTelefone,
-        clienteEmail,
+        clienteEmail: clienteEmail || "",
+        detalhesPessoas: listaPessoas,
         servicos: servicosIds,
         data,
         horario,
         observacoes
       });
 
-      // Buscar serviços cadastrado no banco
-      const servicosCadastrados = await servico.find({ _id: { $in : servicosIds } });
+      // Buscar serviços cadastrados no banco
+      const servicosCadastrados = await servico.find({ _id: { $in: servicosIds } });
 
       // CÁLCULO COM A TAXA DE DOMINGO / FERIADO (+20%):
       const somaBase = servicosIds.reduce((soma, id) => {
@@ -151,27 +160,33 @@ class AgendamentoController{
     }
   }
 
-    // Atualizar apenas os status
-    static async atualizarStatus(req, res){
+  // Atualizar apenas os status (Rota exclusiva do Admin)
+  static async atualizarStatus(req, res) {
     try {
       const id = req.params.id;
       const { status } = req.body;
 
+      const statusPermitidos = ["pendente", "confirmado", "cancelado", "concluido"];
+      if (!statusPermitidos.includes(status)) {
+        return res.status(400).json({ mensagem: "Status inválido." });
+      }
+
       const agendamentoAtualizado = await agendamento.findByIdAndUpdate(
         id,
         { status },
-        { returnDocument: 'after' }
+        { returnDocument: "after" }
       ).populate("servicos");
 
       if (!agendamentoAtualizado) {
         return res.status(404).json({ mensagem: "Agendamento não encontrado." });
       }
+
       // SE O FLOYD CONFIRMAR O AGENDAMENTO:
       if (status === "confirmado") {
         const somaBase = agendamentoAtualizado.servicos?.reduce((acc, s) => acc + (s.preco || 0), 0) || 0;
         const multiplicador = ehDomingoOuFeriadoBackend(agendamentoAtualizado.data) ? 1.20 : 1.0;
         const valorCalculado = Number((somaBase * multiplicador).toFixed(2));
-        
+
         notificarAprovacaoWhatsApp({
           clienteNome: agendamentoAtualizado.clienteNome,
           clienteTelefone: agendamentoAtualizado.clienteTelefone,
@@ -183,159 +198,152 @@ class AgendamentoController{
 
       // SE FOR CANCELAMENTO:
       if (status === "cancelado") {
-        notificarCancelamentoWhatsApp({        
+        notificarCancelamentoWhatsApp({
           clienteNome: agendamentoAtualizado.clienteNome,
           clienteTelefone: agendamentoAtualizado.clienteTelefone,
           data: agendamentoAtualizado.data,
           horario: agendamentoAtualizado.horario
         }).catch(err => console.error("Erro ao notificar cancelamento:", err.message));
       }
+
       res.status(200).json({
         mensagem: "Status do agendamento atualizado com sucesso!",
         agendamento: agendamentoAtualizado
       });
     } catch (erro) {
-      res.status(500).json({mensagem: `${erro.message} - falha ao atualizar status`})
+      res.status(500).json({ mensagem: `${erro.message} - falha ao atualizar status` });
     }
   }
 
-    static async agendamentosDoDia(req, res){
-        try {
-            const { data } = req.params;
-            // Gera as duas variações da data (com traço e com barra) para não errar nunca:
-            const dataBR = data.includes("-") ? data.split("-").reverse().join("/") : data;
-            const dataISO = data.includes("/") ? data.split("/").reverse().join("-") : data;
+  static async agendamentosDoDia(req, res) {
+    try {
+      const { data } = req.params;
+      // Gera as duas variações da data (com traço e com barra) para não errar nunca:
+      const dataBR = data.includes("-") ? data.split("-").reverse().join("/") : data;
+      const dataISO = data.includes("/") ? data.split("/").reverse().join("-") : data;
 
-            const agendamentosDoDia = await agendamento
-            .find({ 
-              data: { $in: [data, dataBR, dataISO] },
-              status: { $ne: "cancelado" }
-            })
-            .populate("servicos");
+      const agendamentosDoDia = await agendamento
+        .find({
+          data: { $in: [data, dataBR, dataISO] },
+          status: { $ne: "cancelado" }
+        })
+        .populate("servicos");
 
-            const horariosOcupados = [];
+      const horariosOcupados = [];
 
-            agendamentosDoDia.forEach(ag => {
-              // Soma a duração de todo serviço selecionado
-              const duracaoTotal = ag.servicos && ag.servicos.length > 0
-              ? ag.servicos.reduce((soma, s) => soma + (s.duracao || 30), 0) : 30;
+      agendamentosDoDia.forEach(ag => {
+        // Soma a duração de todo serviço selecionado
+        const duracaoTotal = ag.servicos && ag.servicos.length > 0
+          ? ag.servicos.reduce((soma, s) => soma + (s.duracao || 30), 0) : 30;
 
-              // Calcular quantos blocos de 30 minutos o serviços precisa
-              const blocosDe30Min = Math.ceil(duracaoTotal / 30);
+        // Calcular quantos blocos de 30 minutos o serviço precisa
+        const blocosDe30Min = Math.ceil(duracaoTotal / 30);
 
-              // Pega hora e minutos de inicio
-              let [hora, minuto] = ag.horario.split(":").map(Number);
+        // Pega hora e minutos de inicio
+        let [hora, minuto] = ag.horario.split(":").map(Number);
 
-              for (let i = 0; i < blocosDe30Min; i++) {
-                const hStr = String(hora).padStart(2, "0");
-                const mStr = String(minuto).padStart(2, "0");
-                const horarioFormatado = `${hStr}:${mStr}`;
+        for (let i = 0; i < blocosDe30Min; i++) {
+          const hStr = String(hora).padStart(2, "0");
+          const mStr = String(minuto).padStart(2, "0");
+          const horarioFormatado = `${hStr}:${mStr}`;
 
-                if (!horariosOcupados.includes(horarioFormatado)) {
-                  horariosOcupados.push(horarioFormatado);
-                }
+          if (!horariosOcupados.includes(horarioFormatado)) {
+            horariosOcupados.push(horarioFormatado);
+          }
 
-                // Avança 30 minutos para o proximo bloco
-                minuto += 30;
-                if (minuto >= 60) {
-                  hora += 1;
-                  minuto = 0;
-                }
-              }
-            });
-
-            res.status(200).json({ data, horariosOcupados });
-        } catch (erro) {
-            res.status(500).json({mensagem: `${erro.message} - falha ao encontrar horário`})
-
+          // Avança 30 minutos para o proximo bloco
+          minuto += 30;
+          if (minuto >= 60) {
+            hora += 1;
+            minuto = 0;
+          }
         }
-    }
+      });
 
-    static async listarAgendamentoPorId(req,res) {
-      try {
-        const { id } = req.params;
-        const item = await agendamento.findById(id).populate("servicos");
-
-        if (!item) {
-          return res.status(404).json({ mensagem: "Agendamento não encontrado. " });
-        }
-
-        res.status(200).json(item);
-      } catch (erro) {
-        res.status(500).json({ mensagem: `${erro.message} - falha ao buscar agendamento` });
-      }
-    }
-
-    // Autenticação simples do Barbeiro
-    static async loginAdmin(req, res) {
-      try {
-        const { senha } = req.body;
-        const senhaCorreta = (process.env.ADMIN_PASSWORD || "lucky2520880").trim();
-
-        if (senha && senha.trim() === senhaCorreta) {
-          return res.status(200).json({ sucesso: true, mensagem: "Acesso autorizado!" });
-      }
-
-        return res.status(401).json({ mensagem: "Senha incorreta. Acesso negado." });
-    }   catch (erro) {
-        res.status(500).json({ mensagem: "Erro ao processar login." });
+      res.status(200).json({ data, horariosOcupados });
+    } catch (erro) {
+      res.status(500).json({ mensagem: `${erro.message} - falha ao encontrar horário` });
     }
   }
-  // Método para cancelamento direto pelo link do WhatsApp
-    static cancelarPorLink = async (req, res) => {
-      try {
-        const { id } = req.params;
-        const item = await agendamento.findById(id);
 
-        if (!item) {
-          return res.status(404).send(`
-            <body style="background:#121212; color:#fff; font-family:sans-serif; text-align:center; padding:50px;">
-              <h2 style="color:#e50914;">Agendamento não encontrado</h2>
-              <p>Não encontramos nenhum agendamento com esse código.</p>
-            </body>
-          `);
-        }
+  static async listarAgendamentoPorId(req, res) {
+    try {
+      const { id } = req.params;
+      const item = await agendamento.findById(id).populate("servicos");
 
-        if (item.status === "cancelado") {
-          return res.send(`
-            <body style="background:#121212; color:#fff; font-family:sans-serif; text-align:center; padding:50px;">
-              <h2 style="color:#e50914;">Horário já cancelado</h2>
-              <p>Este agendamento já havia sido cancelado anteriormente.</p>
-            </body>
-          `);
-        }
-
-        // Altera o status para cancelado (libera a vaga no site)
-        item.status = "cancelado";
-        await item.save();
-
-        return res.send(`
-          <!DOCTYPE html>
-          <html lang="pt-BR">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Agendamento Cancelado - Floyd Barbershop</title>
-          </head>
-          <body style="background:#121212; color:#ffffff; font-family:Arial, sans-serif; text-align:center; padding:40px 20px;">
-            <div style="max-width:450px; margin:auto; background:#1c1c1c; padding:30px; border-radius:12px; border:1px solid #333; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
-              <h1 style="color:#e50914; margin-bottom:10px;">Floyd Barbershop</h1>
-              <h3 style="color:#4BB543; margin-top:0;">✓ Cancelamento Confirmado</h3>
-              <p style="color:#ccc; font-size:1.05rem; line-height:1.5;">
-                Olá, <strong>${item.clienteNome}</strong>. Seu agendamento para o dia <strong>${item.data}</strong> às <strong>${item.horario}</strong> foi cancelado e o horário foi liberado.
-              </p>
-              <p style="color:#888; font-size:0.9rem; margin-top:20px;">
-                Agradecemos por avisar com antecedência! Quando quiser remarcar, acesse nosso site.
-              </p>
-            </div>
-          </body>
-          </html>
-        `);
-      } catch (erro) {
-        console.error("Erro ao cancelar agendamento por link:", erro);
-        res.status(500).send("Erro interno ao processar cancelamento.");
+      if (!item) {
+        return res.status(404).json({ mensagem: "Agendamento não encontrado." });
       }
-    };
+
+      res.status(200).json(item);
+    } catch (erro) {
+      res.status(500).json({ mensagem: `${erro.message} - falha ao buscar agendamento` });
+    }
+  }
+
+  // Autenticação do Barbeiro com geração de token assinado
+  static async loginAdmin(req, res) {
+    try {
+      const { senha } = req.body;
+
+      if (validarTokenAdmin(senha)) {
+        const token = gerarTokenAdmin();
+        return res.status(200).json({
+          sucesso: true,
+          mensagem: "Acesso autorizado!",
+          token
+        });
+      }
+
+      return res.status(401).json({ mensagem: "Senha incorreta. Acesso negado." });
+    } catch (erro) {
+      res.status(500).json({ mensagem: "Erro ao processar login." });
+    }
+  }
+
+  // Rota segura para o cliente cancelar seu próprio agendamento via cancelar.html
+  static async cancelarPeloCliente(req, res) {
+    try {
+      const { id } = req.params;
+      const item = await agendamento.findById(id);
+
+      if (!item) {
+        return res.status(404).json({ mensagem: "Agendamento não encontrado." });
+      }
+
+      if (item.status === "cancelado") {
+        return res.status(200).json({ mensagem: "Este agendamento já havia sido cancelado." });
+      }
+
+      if (item.status === "concluido") {
+        return res.status(400).json({ mensagem: "Não é possível cancelar um atendimento já concluído." });
+      }
+
+      item.status = "cancelado";
+      await item.save();
+
+      notificarCancelamentoWhatsApp({
+        clienteNome: item.clienteNome,
+        clienteTelefone: item.clienteTelefone,
+        data: item.data,
+        horario: item.horario
+      }).catch(err => console.error("Erro ao notificar cancelamento:", err.message));
+
+      return res.status(200).json({
+        mensagem: "Agendamento cancelado com sucesso!",
+        agendamento: item
+      });
+    } catch (erro) {
+      res.status(500).json({ mensagem: "Erro ao processar cancelamento." });
+    }
+  }
+
+  // Redireciona links diretos do WhatsApp (/agendamentos/cancelar/:id) para a tela de confirmação (/cancelar.html?id=:id)
+  // evitando que o robô de pré-visualização de links do WhatsApp cancele o agendamento sozinho!
+  static cancelarPorLink = async (req, res) => {
+    const { id } = req.params;
+    return res.redirect(`/cancelar.html?id=${encodeURIComponent(id)}`);
+  };
 }
 
 export default AgendamentoController;
